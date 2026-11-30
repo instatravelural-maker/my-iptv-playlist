@@ -131,7 +131,7 @@ FEDERAL_IDS = {
 }
 
 # Повторная проверка с узлов check-host.net в Москве (бесплатный API).
-CHECK_FROM_RUSSIA = os.environ.get("CHECK_FROM_RUSSIA", "1") != "0"
+CHECK_FROM_RUSSIA = os.environ.get("CHECK_FROM_RUSSIA", "0") != "0"
 CHECK_HOST_API = "https://check-host.net"
 CHECK_HOST_NODES = ("ru1.node.check-host.net", "ru2.node.check-host.net")
 RU_CHECK_LIMIT = int(os.environ.get("RU_CHECK_LIMIT", "120"))
