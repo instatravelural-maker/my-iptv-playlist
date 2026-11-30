@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a Russian-language and European TV playlist for OTTPlayer."""
+"""Build a Russian-language TV playlist for OTTPlayer."""
 
 import csv
 import gzip
@@ -39,7 +39,7 @@ INTERNATIONAL_FILE = Path("russian-international.m3u")
 REGIONAL_FILE = Path("regional.m3u")
 ADULT_FILE = Path("adult.m3u")
 
-ADULT_GROUP = "Для взрослых"  # Retained only to parse legacy M3U metadata.
+ADULT_GROUP = "Для взрослых"  # Kept as a separate category from regular TV.
 
 # Публичный бесплатный список официальных FTA-потоков.
 FREE_TV_URL = (
@@ -142,7 +142,7 @@ RU_DEAD_RE = re.compile(
     r"no such device|not known|connection refused|no route",
     re.IGNORECASE,
 )
-PROBE_ALL = os.environ.get("PROBE_ALL", "1") != "0"
+PROBE_ALL = os.environ.get("PROBE_ALL", "0") != "0"
 EPG_TIMEOUT = int(os.environ.get("EPG_TIMEOUT", "60"))
 
 # Новые ссылки (которых ещё нет в playlist.m3u) проверяются перед
@@ -626,15 +626,15 @@ def channel_country(channel, stream=None):
 
 
 def allowed_tv_channel(channel, stream=None, feed=None):
-    """Allow Russian-language TV or TV catalogued in a European country."""
+    """Allow Russian-language TV only."""
     if is_music_channel(channel, stream) or is_radio_channel(channel, stream):
         return False, "Музыкальный канал или радио"
     country = channel_country(channel, stream)
-    if country == "RU" or country in EUROPEAN_COUNTRIES:
+    if country == "RU":
         return True, ""
     if feed and language_is_russian(feed.get("languages")):
         return True, ""
-    return False, "Нет подтверждения русского языка или европейской страны"
+    return False, "Нет подтверждения русского языка"
 
 
 def discovery_brand(channel):
@@ -1019,7 +1019,8 @@ def add_manual_file(path, default_group, entries, seen_urls, stats):
             approved = not is_music_channel(manual_channel) and not is_radio_channel(manual_channel, manual_stream)
             reason = "" if approved else "Музыкальный канал или радио"
         if default_group == ADULT_GROUP:
-            approved, reason = False, "Взрослый поток не является разрешённым телеканалом"
+            approved = not is_music_channel(manual_channel) and not is_radio_channel(manual_channel, manual_stream)
+            reason = "" if approved else "Музыкальный канал или радио"
         if not approved:
             stats[f"Ручной список: {reason}"] += 1
             continue
@@ -1724,7 +1725,7 @@ def validate_m3u(output):
             group = get_attribute(line, "group-title").strip()
             if not group or group.lower() == "unsorted":
                 raise ValueError(f"Ошибка формата M3U: пустая/unsorted группа: {line}")
-            if "музык" in group.lower() or group == ADULT_GROUP:
+            if "музык" in group.lower():
                 raise ValueError(f"Запрещённая категория в итоговом плейлисте: {group}")
         elif line.startswith("#EXTGRP:"):
             if current_info is None:
@@ -2047,7 +2048,7 @@ def main():
     # Manual M3U files must pass through exactly the same media probe as API feeds.
     add_manual_file(INTERNATIONAL_FILE, "Зарубежные на русском", entries, seen_urls, stats)
     add_manual_file(REGIONAL_FILE, "Региональные", entries, seen_urls, stats)
-    # Adult sources are intentionally not loaded into the television playlist.
+    add_manual_file(ADULT_FILE, ADULT_GROUP, entries, seen_urls, stats)
 
     for item in entries:
         sources[item["source"]] += 1
@@ -2527,10 +2528,12 @@ def main():
             "blocked": "не подтверждено, не опубликован",
             "dead": "не работает, удалён / не добавлен",
             "forbidden": "доступ закрыт и из России (403), не добавлен",
+            "video_unverified": "видео не удалось полностью подтвердить",
+            "no_video": "видеодорожка отсутствует",
         }
 
         for (kind, status), count in sorted(probe.items()):
-            print(f"  {kind}: {labels[status]}: {count}")
+            print(f"  {kind}: {labels.get(status, status)}: {count}")
 
         print(f"  Проверено из России: "
               f"{sum(ru_checked.values()) - ru_checked['limit']} "
