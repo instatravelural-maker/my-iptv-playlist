@@ -1,28 +1,22 @@
 #EXTM3U url-tvg="https://iptvx.one/epg/epg_lite.xml.gz" x-tvg-url="https://iptvx.one/epg/epg_lite.xml.gz"
-#EXTINF:-1 tvg-id="avto-plus" tvg-name="Авто Плюс" group-title="Авто",Авто Плюс [Full HD]
-#EXTGRP:Авто
-https://stream8.cinerama.uz/1036/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="avto24" tvg-name="Авто24" group-title="Авто",Авто24 [SD]
 #EXTGRP:Авто
 http://185.121.1.163:8083/Avto24/index.m3u8
 #EXTINF:-1 tvg-id="CityEdenAutoGid.ru" tvg-name="Сити Эдем АвтоГид" group-title="Авто",Сити Эдем АвтоГид
 #EXTGRP:Авто
 https://cityeden.catcast.tv/content/47515/index.m3u8
-#EXTINF:-1 tvg-id="drive" tvg-name="Драйв" group-title="Авто",Драйв [SD]
-#EXTGRP:Авто
-https://stream8.cinerama.uz/1421/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="belarus1" tvg-name="Беларусь 1" group-title="Беларусь",Беларусь 1 [Full HD]
 #EXTGRP:Беларусь
-https://ngtrk.dc.beltelecom.by/ngtrk/_definst_/smil:belarus1.smil/playlist.m3u8
+https://ngtrk.dc.beltelecom.by/ngtrk/smil:belarus1.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="belarus1" tvg-name="Беларусь 1" group-title="Беларусь",Беларусь 1 [HD]
 #EXTGRP:Беларусь
 http://82.209.232.129:10102/0.ts
 #EXTINF:-1 tvg-id="Belarus4.by" tvg-name="Беларусь 4" group-title="Беларусь",Беларусь 4 [Full HD]
 #EXTGRP:Беларусь
-https://ngtrk.dc.beltelecom.by/vtv/bt4.stream/playlist.m3u8
+https://live.dc.beltelecom.by/trkgomel/trkgomel.stream/playlist.m3u8
 #EXTINF:-1 tvg-id="zhara" tvg-name="СТБ" group-title="Беларусь",СТБ [HD]
 #EXTGRP:Беларусь
-http://86.57.147.236/HLS/ctvby/playlist.m3u8
+https://ctv.dc.beltelecom.by/ctv/ctv.stream/playlist.m3u8
 #EXTINF:-1 tvg-id="vitebsk" tvg-name="Витебск" group-title="Беларусь",Витебск [HD]
 #EXTGRP:Беларусь
 https://live.dc.beltelecom.by/vtv/vitebsk.stream/playlist.m3u8
@@ -42,9 +36,6 @@ https://live.antenna-tv.com/multfilmy/index.m3u8
 #EXTINF:-1 tvg-id="ANTENNAKids.ru" tvg-name="ANTENNA Детское кино" group-title="Детские",ANTENNA Детское кино
 #EXTGRP:Детские
 https://live.antenna-tv.com/detskoe/index.m3u8
-#EXTINF:-1 tvg-id="Aqlvoy.uz" tvg-name="Aqlvoy" group-title="Детские",Aqlvoy [Full HD]
-#EXTGRP:Детские
-https://stream8.cinerama.uz/1205/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="BabyFirst.us" tvg-name="BabyFirst" group-title="Детские",BabyFirst [HD]
 #EXTGRP:Детские
 https://cdn.fast.jwp.services/v1/channel/1_jB6940Ei_TvhvIHDL/manifest.m3u8
@@ -54,42 +45,15 @@ http://88.218.242.237:8001/Cartoon_Classics
 #EXTINF:-1 tvg-id="boomerang" tvg-name="Cartoonito CEE" group-title="Детские",Cartoonito CEE
 #EXTGRP:Детские
 http://193.33.39.108:9019/play/a00t
-#EXTINF:-1 tvg-id="detsky" tvg-name="Детский" group-title="Детские",Детский [SD]
-#EXTGRP:Детские
-https://stream8.cinerama.uz/1033/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="gulli-girl" tvg-name="Gulli Girl" group-title="Детские",Gulli Girl [HD]
-#EXTGRP:Детские
-https://stream8.cinerama.uz/1445/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="ginger-hd" tvg-name="Капитан Фантастика" group-title="Детские",Капитан Фантастика [SD]
-#EXTGRP:Детские
-https://stream8.cinerama.uz/1406/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="mama" tvg-name="Мама" group-title="Детские",Мама [SD]
-#EXTGRP:Детские
-https://stream8.cinerama.uz/1244/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="mult" tvg-name="Мульт" group-title="Детские",Мульт [SD]
-#EXTGRP:Детские
-https://stream8.cinerama.uz/1246/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="multimania" tvg-name="Мультиландия" group-title="Детские",Мультиландия [Full HD]
-#EXTGRP:Детские
-https://stream8.cinerama.uz/1440/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="nick-jr" tvg-name="Nick Jr." group-title="Детские",Nick Jr. [SD]
-#EXTGRP:Детские
-https://stream8.cinerama.uz/1501/playlist.m3u8
-#EXTINF:-1 tvg-id="NicktoonsCIS.ru" tvg-name="Nicktoons CIS" group-title="Детские",Nicktoons CIS [Full HD]
-#EXTGRP:Детские
-https://stream8.cinerama.uz/1502/playlist.m3u8
 #EXTINF:-1 tvg-id="radost-moya" tvg-name="Радость Моя" group-title="Детские",Радость Моя [SD]
 #EXTGRP:Детские
-https://radm.mediacdn.ru/cdn/radost/playlist_sdhigh.m3u8
-#EXTINF:-1 tvg-id="ryzhy" tvg-name="Рыжий" group-title="Детские",Рыжий [SD]
-#EXTGRP:Детские
-https://stream8.cinerama.uz/1407/tracks-v1a1/mono.m3u8
+https://radm.mediacdn.ru/cdn/radost/playlist.m3u8
 #EXTINF:-1 tvg-id="smaylik-tv" tvg-name="Смайл ТВ" group-title="Детские",Смайл ТВ
 #EXTGRP:Детские
 https://5f05e059699ae.streamlock.net/WEB_Smilik/ngrp:Smilik.stream-adaptive/playlist.m3u8
 #EXTINF:-1 tvg-id="smaylik-tv" tvg-name="Смайл ТВ" group-title="Детские",Смайл ТВ [HD]
 #EXTGRP:Детские
-https://stream8.cinerama.uz/1425/tracks-v1a1/mono.m3u8
+https://5d23269b3ec0c.streamlock.net/WEB_Smilik/ngrp:Smilik.stream-adaptive/playlist.m3u8
 #EXTINF:-1 tvg-id="smotrim-100-detskoe" tvg-name="Смотрим 100% Детское" group-title="Детские",Смотрим 100% Детское [Full HD]
 #EXTGRP:Детские
 https://stream.smotrim.ru/hls2/fasttv05/playlist_3.m3u8
@@ -105,15 +69,9 @@ https://bstonline.mediacdn.ru/cdn/tamyr/playlist.m3u8
 #EXTINF:-1 tvg-id="tamyr" tvg-name="Тамыр" group-title="Детские",Тамыр [SD]
 #EXTGRP:Детские
 https://bsttv.bonus-tv.ru/cdn/tamyr/playlist.m3u8
-#EXTINF:-1 tvg-id="tiji" tvg-name="TiJi" group-title="Детские",TiJi [SD]
-#EXTGRP:Детские
-https://stream8.cinerama.uz/1441/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="tooku" tvg-name="Тооку" group-title="Детские",Тооку [Full HD]
 #EXTGRP:Детские
 http://live-saha.cdnvideo.ru/saha/tooky/playlist.m3u8
-#EXTINF:-1 tvg-id="v-gostiax-u-skazki" tvg-name="В гостях у сказки" group-title="Детские",В гостях у сказки [Full HD]
-#EXTGRP:Детские
-https://stream8.cinerama.uz/1270/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="ANTENNA2000sMovies.ru" tvg-name="ANTENNA Кино 2000-х" group-title="Кино",ANTENNA Кино 2000-х
 #EXTGRP:Кино
 https://live.antenna-tv.com/2000s/index.m3u8
@@ -174,9 +132,6 @@ https://live.antenna-tv.com/voennye/index.m3u8
 #EXTINF:-1 tvg-id="ANTENNAWesterns.ru" tvg-name="ANTENNA Вестерны" group-title="Кино",ANTENNA Вестерны
 #EXTGRP:Кино
 https://live.antenna-tv.com/vesterny/index.m3u8
-#EXTINF:-1 tvg-id="cinema" tvg-name="Cinema" group-title="Кино",Cinema [Full HD]
-#EXTGRP:Кино
-https://stream8.cinerama.uz/1227/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="cityedem-kinoact" tvg-name="Сити Эдем КиноЭкшен" group-title="Кино",Сити Эдем КиноЭкшен
 #EXTGRP:Кино
 https://cityeden.catcast.tv/content/41333/index.m3u8
@@ -204,15 +159,9 @@ https://cityeden.catcast.tv/content/41331/index.m3u8
 #EXTINF:-1 tvg-id="cityedem-kinomist" tvg-name="Сити Эдем КиноМистика" group-title="Кино",Сити Эдем КиноМистика
 #EXTGRP:Кино
 https://cityeden.catcast.tv/content/40783/index.m3u8
-#EXTINF:-1 tvg-id="domkino" tvg-name="Дом кино" group-title="Кино",Дом кино [Full HD]
-#EXTGRP:Кино
-https://stream8.cinerama.uz/1054/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="domkino" tvg-name="Дом кино" group-title="Кино",Дом кино [SD]
 #EXTGRP:Кино
 http://185.121.1.163:8083/DomKino/index.m3u8
-#EXTINF:-1 tvg-id="dorama" tvg-name="Дорама" group-title="Кино",Дорама [Full HD]
-#EXTGRP:Кино
-https://stream8.cinerama.uz/1273/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="dorama" tvg-name="Дорама" group-title="Кино",Дорама [SD]
 #EXTGRP:Кино
 https://fs.uplink.kz/dorama/mono.m3u8?token=onlinetv
@@ -225,48 +174,36 @@ https://live-rian.cdnvideo.ru/rian/rus-radio/playlist.m3u8
 #EXTINF:-1 tvg-id="illuzion-plus" tvg-name="Иллюзион+" group-title="Кино",Иллюзион+ [SD]
 #EXTGRP:Кино
 http://176.118.197.101/Illuzion+/index.m3u8
-#EXTINF:-1 tvg-id="indiyskoe-kino" tvg-name="Индийское кино" group-title="Кино",Индийское кино [Full HD]
-#EXTGRP:Кино
-https://stream8.cinerama.uz/1060/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="indiyskoe-kino" tvg-name="Индийское кино" group-title="Кино",Индийское кино [SD]
 #EXTGRP:Кино
-http://188.113.190.12/329/index.m3u8
+http://185.121.1.163:8083/IndiyskoeKino/index.m3u8
 #EXTINF:-1 tvg-id="kineko" tvg-name="Кинеко" group-title="Кино",Кинеко [SD]
 #EXTGRP:Кино
 http://185.121.1.163:8083/Kineko/index.m3u8
 #EXTINF:-1 tvg-id="kino-1" tvg-name="Кино 1" group-title="Кино",Кино 1
 #EXTGRP:Кино
-https://autopilot.catcast.tv/content/38617/index.m3u8
+http://kino-1.catcast.tv/content/38617/index.m3u8
 #EXTINF:-1 tvg-id="kino-tv-pl" tvg-name="Кино ТВ" group-title="Кино",Кино ТВ [Full HD]
 #EXTGRP:Кино
 http://176.118.197.101/KinoTvHD/playlist.m3u8
 #EXTINF:-1 tvg-id="kino-tv-pl" tvg-name="Кино ТВ" group-title="Кино",Кино ТВ [SD]
 #EXTGRP:Кино
-https://vod.tuva.ru/kinotv/index.m3u8
-#EXTINF:-1 tvg-id="kinoxit" tvg-name="Кинохит" group-title="Кино",Кинохит [Full HD]
-#EXTGRP:Кино
-https://stream8.cinerama.uz/1055/tracks-v1a1/mono.m3u8
+http://185.121.1.163:8083/KinoTV/index.m3u8
 #EXTINF:-1 tvg-id="kinosat" tvg-name="Киноман" group-title="Кино",Киноман [SD]
 #EXTGRP:Кино
 http://185.121.1.163:8083/Kinoman/index.m3u8
 #EXTINF:-1 tvg-id="kinomiks" tvg-name="Киномикс" group-title="Кино",Киномикс [SD]
 #EXTGRP:Кино
-http://93.170.254.17/Kinomiks/index.m3u8
-#EXTINF:-1 tvg-id="kinopokaz" tvg-name="Кинопоказ" group-title="Кино",Кинопоказ [Full HD]
-#EXTGRP:Кино
-https://stream8.cinerama.uz/1057/tracks-v1a1/mono.m3u8
+http://185.121.1.163:8083/Kinomiks/index.m3u8
 #EXTINF:-1 tvg-id="kinopremiera-hd" tvg-name="Кинопремьера" group-title="Кино",Кинопремьера [Full HD]
 #EXTGRP:Кино
-https://stream8.cinerama.uz/1207/tracks-v1a1/mono.m3u8
+http://185.121.1.163:8083/Kinopremyera/index.m3u8
 #EXTINF:-1 tvg-id="kinosemiya" tvg-name="Киносемья" group-title="Кино",Киносемья [SD]
 #EXTGRP:Кино
 http://185.121.1.163:8083/Kinosemya/index.m3u8
 #EXTINF:-1 tvg-id="kinoseria" tvg-name="Киносерия" group-title="Кино",Киносерия [SD]
 #EXTGRP:Кино
 https://fs.uplink.kz/kinoseria/mono.m3u8?token=onlinetv
-#EXTINF:-1 tvg-id="kinosvidanie" tvg-name="Киносвидание" group-title="Кино",Киносвидание [Full HD]
-#EXTGRP:Кино
-https://stream8.cinerama.uz/1203/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="kinouzhas" tvg-name="Киноужас" group-title="Кино",Киноужас [SD]
 #EXTGRP:Кино
 http://185.121.1.163:8083/Kinouzhas/index.m3u8
@@ -282,15 +219,9 @@ http://185.121.1.163:8083/MuzhskoeKino/index.m3u8
 #EXTINF:-1 tvg-id="muzhskoy" tvg-name="Мужской" group-title="Кино",Мужской [Full HD]
 #EXTGRP:Кино
 https://fonbet.mediacdn.ru/live/muzhskoi/playlist.m3u8
-#EXTINF:-1 tvg-id="nashe-novoe-kino" tvg-name="Наше новое кино" group-title="Кино",Наше новое кино [Full HD]
-#EXTGRP:Кино
-https://stream8.cinerama.uz/1051/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="nashe-novoe-kino" tvg-name="Наше новое кино" group-title="Кино",Наше новое кино [SD]
 #EXTGRP:Кино
 http://185.121.1.163:8083/NasheNovoeKino/index.m3u8
-#EXTINF:-1 tvg-id="rodnoe-kino" tvg-name="Родное Кино" group-title="Кино",Родное Кино [Full HD]
-#EXTGRP:Кино
-https://stream8.cinerama.uz/1052/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="smotrim-100-gorkogo" tvg-name="Смотрим 100% Горького" group-title="Кино",Смотрим 100% Горького [Full HD]
 #EXTGRP:Кино
 https://stream.smotrim.ru/hls2/fasttv07/playlist_3.m3u8
@@ -318,42 +249,27 @@ http://213.91.179.28:8000/play/a0bx
 #EXTINF:-1 tvg-id="tv1000" tvg-name="viju TV1000" group-title="Кино",viju TV1000 [SD]
 #EXTGRP:Кино
 http://185.121.1.163:8083/TV1000/index.m3u8
-#EXTINF:-1 tvg-id="tv1000-action" tvg-name="viju TV1000 action" group-title="Кино",viju TV1000 action [Full HD]
-#EXTGRP:Кино
-https://stream8.cinerama.uz/1225/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="tv1000-russkoe-kino" tvg-name="viju TV1000 русское" group-title="Кино",viju TV1000 русское [Full HD]
-#EXTGRP:Кино
-https://stream8.cinerama.uz/1059/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="tv1000-russkoe-kino" tvg-name="viju TV1000 русское" group-title="Кино",viju TV1000 русское [SD]
 #EXTGRP:Кино
 http://185.121.1.163:8083/TV1000RusskoeKino/index.m3u8
 #EXTINF:-1 tvg-id="ANTENNANoir.ru" tvg-name="ANTENNA Нуар" group-title="Классика",ANTENNA Нуар
 #EXTGRP:Классика
 https://live.antenna-tv.com/noir/index.m3u8
-#EXTINF:-1 tvg-id="retro-tv" tvg-name="Ретро" group-title="Классика",Ретро [Full HD]
-#EXTGRP:Классика
-https://stream8.cinerama.uz/1047/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="retro-tv" tvg-name="Ретро" group-title="Классика",Ретро [SD]
 #EXTGRP:Классика
 http://176.118.197.101/Retro/index.m3u8
 #EXTINF:-1 tvg-id="CityEdenReceptyGurmana.ru" tvg-name="Сити Эдем Рецепты Гурмана" group-title="Кулинария",Сити Эдем Рецепты Гурмана
 #EXTGRP:Кулинария
 https://cityeden.catcast.tv/content/47516/index.m3u8
-#EXTINF:-1 tvg-id="Kuhnya.ru" tvg-name="Кухня" group-title="Кулинария",Кухня [SD]
-#EXTGRP:Кулинария
-https://stream8.cinerama.uz/1236/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="KulinarTV.ru" tvg-name="Кулинар HD" group-title="Кулинария",Кулинар HD
 #EXTGRP:Кулинария
 https://api.alpaca.t62a.com/hls/9110/index.m3u8
 #EXTINF:-1 tvg-id="KulinarTV.ru" tvg-name="Кулинар HD" group-title="Кулинария",Кулинар HD [SD]
 #EXTGRP:Кулинария
 https://api.alpaca.t62a.com/hls/9110/stream0.m3u8
-#EXTINF:-1 tvg-id="telekafe" tvg-name="Телекафе" group-title="Кулинария",Телекафе [Full HD]
-#EXTGRP:Кулинария
-https://stream8.cinerama.uz/1035/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="art-tv" tvg-name="АРТ" group-title="Культура",АРТ [SD]
 #EXTGRP:Культура
-http://185.23.80.23:8080/ART/index.m3u8
+http://89.104.114.24:8080/art/index.m3u8
 #EXTINF:-1 tvg-id="belarus3" tvg-name="Беларусь 3" group-title="Культура",Беларусь 3 [Full HD]
 #EXTGRP:Культура
 https://ngtrk.dc.beltelecom.by/ngtrk/smil:belarus3.smil/playlist.m3u8
@@ -371,7 +287,7 @@ https://live.antenna-tv.com/anime/index.m3u8
 https://edge-tv-ll.facecast.io/evacoder_hls_hi/UBZfFgtKB1JwTwoDERNQVGGs/0.m3u8
 #EXTINF:-1 tvg-id="360-lv" tvg-name="360°" group-title="Новости",360° [Full HD]
 #EXTGRP:Новости
-https://live-vgtrksmotrim.cdnvideo.ru/vgtrksmotrim/smotrim-live-04-srt.smil/playlist.m3u8
+https://cdn-evacoder-tv.facecast.io/evacoder_hls_hi/CkxfR1xNUAJwTgtXTBZTAJli/index.m3u8
 #EXTINF:-1 tvg-id="360-lv" tvg-name="360°" group-title="Новости",360° [SD]
 #EXTGRP:Новости
 https://streaming.thestream.cyou/live/7000.m3u8
@@ -408,9 +324,6 @@ https://rfe-ingest.akamaized.net/hls/live/2033043/tvmc05/master.m3u8
 #EXTINF:-1 tvg-id="deutsche-welle-ru" tvg-name="DW" group-title="Новости",DW [Full HD]
 #EXTGRP:Новости
 https://dwamdstream110.akamaized.net/hls/live/2017971/dwstream110/master.m3u8
-#EXTINF:-1 tvg-id="EuronewsRussian.fr" tvg-name="Euronews Russian" group-title="Новости",Euronews Russian [Full HD]
-#EXTGRP:Новости
-https://stream8.cinerama.uz/1024/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="EuronewsRussian.fr" tvg-name="Euronews Russian" group-title="Новости",Euronews Russian [HD]
 #EXTGRP:Новости
 https://cdn-euronews.akamaized.net/live/eds/euronews-ru/25071/index.m3u8
@@ -434,7 +347,7 @@ https://stream.smotrim.ru/hls2/moscow_24/playlist_3.m3u8
 http://31.131.139.253:9002/novoros/index.m3u8
 #EXTINF:-1 tvg-id="OplotTV.ru" tvg-name="Оплот ТВ" group-title="Новости",Оплот ТВ [Full HD]
 #EXTGRP:Новости
-http://31.131.141.195:8000/play/a006/index.m3u8
+http://31.131.139.253:9002/oplot_hd/index.m3u8
 #EXTINF:-1 tvg-id="OSN.ru" tvg-name="ОСН ТВ" group-title="Новости",ОСН ТВ [Full HD]
 #EXTGRP:Новости
 http://osnmedia.servicecdn.ru/streams/17603_88089/playlist.m3u8
@@ -449,11 +362,10 @@ https://streaming.televizor-24-tochka.ru/live/27.m3u8
 https://rt-arb.rttv.com/live/rtarab/playlist.m3u8
 #EXTINF:-1 tvg-id="RTBalkan.ru" tvg-name="RT Balkan" group-title="Новости",RT Balkan [Full HD]
 #EXTGRP:Новости
-https://rt-srb.rttv.com/dvr/rtbalkan/playlist.m3u8
+https://rt-srb.rttv.com/live/rtbalkan/playlist.m3u8
 #EXTINF:-1 tvg-id="RTenEspanol.ru" tvg-name="RT en Espanol" group-title="Новости",RT en Espanol [Full HD]
 #EXTGRP:Новости
-#EXTVLCOPT:http-referrer=https://odysee.com/
-https://cloud.odysee.live/content/9f638b94d11d879726ae55dd5a0923621b96a45b/master.m3u8
+http://168.196.127.137:6001/play/a0a9/index.m3u8
 #EXTINF:-1 tvg-id="RTenEspanol.ru" tvg-name="RT en Espanol" group-title="Новости",RT en Espanol [SD]
 #EXTGRP:Новости
 https://streamtv.onliv3.online:1936/exito-tv/exito-tv/playlist.m3u8
@@ -468,13 +380,10 @@ http://serv30.vintera.tv:8081/sochi/sochi24_tv/playlist.m3u8
 https://stream.smotrim.ru/hls/solovievlive/playlist.m3u8?entity=channel&id=292&sign=83652f1317ad220efe74a7606d9a7f37
 #EXTINF:-1 tvg-id="tolk" tvg-name="Толк" group-title="Новости",Толк [HD]
 #EXTGRP:Новости
-https://live-tolknews.cdnvideo.ru/tolknews/stream/playlist.m3u8
+http://live-tolknews.cdnvideo.ru/tolknews/stream/playlist.m3u8
 #EXTINF:-1 tvg-id="dozhd" tvg-name="TV Rain" group-title="Новости",TV Rain [Full HD]
 #EXTGRP:Новости
 https://wl.tvrain.tv/transcode/ngrp:ses_all/playlist.m3u8
-#EXTINF:-1 tvg-id="UzReportTV.uz" tvg-name="UzReport TV" group-title="Новости",UzReport TV [Full HD]
-#EXTGRP:Новости
-https://stream8.cinerama.uz/1015/tracks-v1a1/playlist.m3u8
 #EXTINF:-1 tvg-id="vesti-fm" tvg-name="Вести FM" group-title="Новости",Вести FM [HD]
 #EXTGRP:Новости
 https://stream.smotrim.ru/hls2/vesti_fm/playlist_4.m3u8
@@ -499,43 +408,31 @@ https://amg17233-amg17233c1-wisptv-us-6409.playouts.now.amagi.tv/playlist.m3u8
 https://souzny.mediacdn.ru/cdn/souzny/playlist.m3u8
 #EXTINF:-1 tvg-id="TVBRICSRussian.ru" tvg-name="TV BRICS Russian" group-title="Общие",TV BRICS Russian [Full HD]
 #EXTGRP:Общие
-http://185.23.80.23:8080/TVBRICS/index.m3u8
+https://rusbrics.mediacdn.ru/cdn/brics/russian/playlist.m3u8
 #EXTINF:-1 tvg-id="pervy-yaroslavsky" tvg-name="ЯПервый" group-title="Общие",ЯПервый [Full HD]
 #EXTGRP:Общие
 https://yaroslavl.mediacdn.ru/cdn/pervyaroslavsk/playlist.m3u8
-#EXTINF:-1 tvg-id="365-dnej" tvg-name="365 дней ТВ" group-title="Познавательные",365 дней ТВ [SD]
-#EXTGRP:Познавательные
-https://stream8.cinerama.uz/1242/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="ANTENNAHistoryMovies.ru" tvg-name="ANTENNA История" group-title="Познавательные",ANTENNA История
 #EXTGRP:Познавательные
 https://live.antenna-tv.com/istoriya/index.m3u8
-#EXTINF:-1 tvg-id="arsenaltv" tvg-name="Арсенал" group-title="Познавательные",Арсенал [SD]
-#EXTGRP:Познавательные
-https://stream8.cinerama.uz/1414/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="CityEdenMedZdrav.ru" tvg-name="Сити Эдем МедЗдрав" group-title="Познавательные",Сити Эдем МедЗдрав
 #EXTGRP:Познавательные
 https://cityeden.catcast.tv/content/47519/index.m3u8
-#EXTINF:-1 tvg-id="da-vinci" tvg-name="Da Vinci" group-title="Познавательные",Da Vinci [Full HD]
-#EXTGRP:Познавательные
-https://stream8.cinerama.uz/1231/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="doktor" tvg-name="Доктор" group-title="Познавательные",Доктор [SD]
 #EXTGRP:Познавательные
-https://stream8.cinerama.uz/1409/tracks-v1a1/mono.m3u8
+http://178.134.1.158:8081/doktor/index.m3u8
 #EXTINF:-1 tvg-id="docubox-hd" tvg-name="DocuBox" group-title="Познавательные",DocuBox
 #EXTGRP:Познавательные
 http://194.213.121.1:4321/udp/228.0.0.226:1234
-#EXTINF:-1 tvg-id="domashnie-zhivotnye" tvg-name="Домашние животные" group-title="Познавательные",Домашние животные [SD]
-#EXTGRP:Познавательные
-https://stream8.cinerama.uz/1426/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="ege-tv" tvg-name="ЕГЭ ТВ" group-title="Познавательные",ЕГЭ ТВ
 #EXTGRP:Познавательные
 http://194.143.148.28:8080/RT_DOC/index.m3u8
 #EXTINF:-1 tvg-id="love-nature-4k" tvg-name="Love Nature" group-title="Познавательные",Love Nature [Full HD]
 #EXTGRP:Познавательные
-https://mumbai-edge.smartplaytv.in/LoveNature/index.m3u8
+https://amg01515-amg01515c26-xumo-us-4765.playouts.now.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="love-nature-4k" tvg-name="Love Nature" group-title="Познавательные",Love Nature [HD]
 #EXTGRP:Познавательные
-https://bamus-klowdtv.amagi.tv/playlist.m3u8
+https://jmp2.uk/plu-66df8a29b25d2b0008fc5fe0.m3u8
 #EXTINF:-1 tvg-id="nano-hd" tvg-name="Нано" group-title="Познавательные",Нано [Full HD]
 #EXTGRP:Познавательные
 http://185.23.80.23:8080/NANO_HD/index.m3u8
@@ -545,12 +442,6 @@ http://s1.tv-nano.com/Nano_rec/index.m3u8
 #EXTINF:-1 tvg-id="nauka" tvg-name="Наука" group-title="Познавательные",Наука [SD]
 #EXTGRP:Познавательные
 https://vod.tuva.ru/nauka2/index.m3u8
-#EXTINF:-1 tvg-id="oxotnik-i-rybolov" tvg-name="Охотник и рыболов" group-title="Познавательные",Охотник и рыболов [SD]
-#EXTGRP:Познавательные
-https://stream8.cinerama.uz/1413/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="oxota-i-rybalka" tvg-name="Охота и рыбалка" group-title="Познавательные",Охота и рыбалка [Full HD]
-#EXTGRP:Познавательные
-https://stream8.cinerama.uz/1038/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="oxota-i-rybalka" tvg-name="Охота и рыбалка" group-title="Познавательные",Охота и рыбалка [SD]
 #EXTGRP:Познавательные
 http://185.121.1.163:8083/OhotaRybalka/index.m3u8
@@ -584,36 +475,12 @@ https://cdn.universmotri.ru/live/smil:univer.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="neizvestnaya-rosia" tvg-name="Неизвестная Россия" group-title="Познавательные",Неизвестная Россия [Full HD]
 #EXTGRP:Познавательные
 http://185.23.80.23:8080/NeizvestnayaRossia/index.m3u8
-#EXTINF:-1 tvg-id="usadba" tvg-name="Усадьба" group-title="Познавательные",Усадьба [SD]
-#EXTGRP:Познавательные
-https://stream8.cinerama.uz/1427/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="viasat-nature" tvg-name="viju Nature" group-title="Познавательные",viju Nature [Full HD]
-#EXTGRP:Познавательные
-https://stream8.cinerama.uz/1228/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="zagorodnaya-zhizn" tvg-name="Загородная жизнь" group-title="Познавательные",Загородная жизнь [Full HD]
-#EXTGRP:Познавательные
-https://stream8.cinerama.uz/1044/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="zagorodnaya-zhizn" tvg-name="Загородная жизнь" group-title="Познавательные",Загородная жизнь [SD]
 #EXTGRP:Познавательные
 http://185.57.68.33/40/index.m3u8
-#EXTINF:-1 tvg-id="zdorovoe-tv" tvg-name="Здоровое ТВ" group-title="Познавательные",Здоровое ТВ [SD]
-#EXTGRP:Познавательные
-https://stream8.cinerama.uz/1428/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="zhivaya-planeta" tvg-name="Живая Планета" group-title="Познавательные",Живая Планета [SD]
-#EXTGRP:Познавательные
-https://stream8.cinerama.uz/1250/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="zoopark" tvg-name="Zooпарк" group-title="Познавательные",Zooпарк [SD]
-#EXTGRP:Познавательные
-https://stream8.cinerama.uz/1417/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="ChassePeche.fr" tvg-name="Chasse & Peche" group-title="Природа и отдых",Chasse & Peche
 #EXTGRP:Природа и отдых
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/chasse_et_peche/live.livx/playlist.m3u8
-#EXTINF:-1 tvg-id="dikiy" tvg-name="Дикий" group-title="Природа и отдых",Дикий [SD]
-#EXTGRP:Природа и отдых
-https://stream3.cinerama.uz/1230/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="glazami-turista" tvg-name="Глазами Туриста" group-title="Путешествия",Глазами Туриста [SD]
-#EXTGRP:Путешествия
-https://stream8.cinerama.uz/1423/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="nasha-tema" tvg-name="Наша Тема" group-title="Путешествия",Наша Тема [Full HD]
 #EXTGRP:Путешествия
 https://fonbet.mediacdn.ru/live/nashatema/playlist.m3u8
@@ -641,7 +508,7 @@ https://live.antenna-tv.com/komedii-uzhasov/index.m3u8
 https://ngtrk.dc.beltelecom.by/ngtrk/smil:belarus2.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="8kanal-by" tvg-name="8 канал" group-title="Развлекательные",8 канал [SD]
 #EXTGRP:Развлекательные
-http://45.11.139.43:8555/8kanal/index.m3u8
+http://tshift-1.telecoma.tv/8channel/index.m3u8
 #EXTINF:-1 tvg-id="etv-plus-ee" tvg-name="ETV+" group-title="Развлекательные",ETV+ [HD]
 #EXTGRP:Развлекательные
 https://sb.err.ee/live/etvpluss.m3u8
@@ -651,9 +518,6 @@ https://klukva.mediacdn.ru/cdn/klukva/playlist.m3u8
 #EXTINF:-1 tvg-id="kvn-tv" tvg-name="КВН ТВ" group-title="Развлекательные",КВН ТВ [SD]
 #EXTGRP:Развлекательные
 https://fs.uplink.kz/kvn_tv/mono.m3u8?token=onlinetv
-#EXTINF:-1 tvg-id="MakonTV.uz" tvg-name="Makon TV" group-title="Развлекательные",Makon TV [SD]
-#EXTGRP:Развлекательные
-https://stream8.cinerama.uz/1497/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="otv-lv" tvg-name="OTV" group-title="Развлекательные",OTV
 #EXTGRP:Развлекательные
 http://88.212.7.14/live/otv/playlist.m3u8
@@ -722,7 +586,7 @@ http://belnovosti.cdn.easyhoster.ru:8080/stream.m3u8
 https://belnovosti.cdn.easyhoster.ru:8443/stream.m3u8
 #EXTINF:-1 tvg-id="bolshaya-azia" tvg-name="Большая Азия" group-title="Региональные",Большая Азия [HD]
 #EXTGRP:Региональные
-https://live-bigasia.cdnvideo.ru/bigasia/bigasia.smil/playlist.m3u8
+http://live-bigasia.cdnvideo.ru/bigasia/bigasia.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="bst" tvg-name="БСТ" group-title="Региональные",БСТ [Full HD]
 #EXTGRP:Региональные
 http://bst.bratsk.ru/hls/bst2/index.m3u8
@@ -734,7 +598,7 @@ https://bsttv.bonus-tv.ru/cdn/bst/playlist.m3u8
 https://bl.rutube.ru/livestream/c9e26bf5c003fd8d477200065ca1a05f/index.m3u8?e=2072611029&s=eqlTXebDP9wSWTZgre6BwQ&scheme=https
 #EXTINF:-1 tvg-id="12-omsk" tvg-name="12 канал" group-title="Региональные",12 канал [Full HD]
 #EXTGRP:Региональные
-https://12channel.bonus-tv.ru/cdn/12channel_blackout/playlist.m3u8
+https://12channel.bonus-tv.ru/cdn/12channel/playlist.m3u8
 #EXTINF:-1 tvg-id="Channel4.ru" tvg-name="Четвёртый канал" group-title="Региональные",Четвёртый канал [Full HD]
 #EXTGRP:Региональные
 https://river-3-370.rtbcdn.ru/stream/genetta-316.m9.rutube.ru/60Ro5OWl7WWOswbVMQlqFw/1795975765/c6f66b644424c117f41e48062719ceed/576p_stream.m3u8
@@ -774,9 +638,6 @@ http://live.guberniatv.cdnvideo.ru/guberniatv/guberniatv.sdp/playlist.m3u8
 #EXTINF:-1 tvg-id="Ingushetia.ru" tvg-name="Ингушетия" group-title="Региональные",Ингушетия [Full HD]
 #EXTGRP:Региональные
 https://ingushetia.mediacdn.ru/cdn/ingushetia/playlist.m3u8
-#EXTINF:-1 tvg-id="insight-tv-hd" tvg-name="Инсайт ТВ" group-title="Региональные",Инсайт ТВ [4K UHD]
-#EXTGRP:Региональные
-https://stream8.cinerama.uz/1416/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="rentv-istoki" tvg-name="Истоки" group-title="Региональные",Истоки [Full HD]
 #EXTGRP:Региональные
 https://istoki.tv/live/stream1/playlist.m3u8
@@ -799,7 +660,7 @@ https://bsttv.bonus-tv.ru/cdn/kurai/playlist.m3u8
 https://rt-nw-spb-htlive.cdn.ngenix.net/hls/CH_R02_LENTVSD/variant.m3u8
 #EXTINF:-1 tvg-id="mir-belogoria" tvg-name="Мир Белогорья" group-title="Региональные",Мир Белогорья [HD]
 #EXTGRP:Региональные
-http://stream.tvbelgorod.ru:8080/mirbelogorya/index.m3u8
+http://mirbelogorya.ru:8080/mirbelogorya/index.m3u8
 #EXTINF:-1 tvg-id="doverie" tvg-name="Москва. Доверие" group-title="Региональные",Москва. Доверие [SD]
 #EXTGRP:Региональные
 https://stream.smotrim.ru/hls2/doverie/playlist_3.m3u8
@@ -844,12 +705,10 @@ https://osir.mediacdn.ru/cdn/osetia/playlist.m3u8
 #EXTINF:-1 tvg-id="pervy-krymsky" tvg-name="Первый Крымский" group-title="Региональные",Первый Крымский [HD]
 #EXTGRP:Региональные
 https://live1.1tvcrimea.ru/1tvcrimea.m3u8
-#EXTINF:-1 tvg-id="prikluchenia-hd" tvg-name="Приключения" group-title="Региональные",Приключения [SD]
-#EXTGRP:Региональные
-https://stream8.cinerama.uz/1420/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="prima" tvg-name="Прима" group-title="Региональные",Прима [Full HD]
 #EXTGRP:Региональные
-https://tele2dvrnat01-02.cdnvideo.ru/stream/NAT_Prima/hls/index.m3u8
+#EXTVLCOPT:http-user-agent=WINK/1.44.1 (AndroidTV/9) HlsWinkPlayer
+https://rt-sib-krsk-htlive.cdn.ngenix.net/hls/CH_R11_OTT_SIB_KRSK_STS/variant.m3u8
 #EXTINF:-1 tvg-id="prodvizhenie" tvg-name="Продвижение" group-title="Региональные",Продвижение [Full HD]
 #EXTGRP:Региональные
 https://streaming.astrakhan.ru/proastrakhanhd/index.m3u8
@@ -897,7 +756,7 @@ https://2vko9pchwon.a.trbcdn.net/livemaster/8ilgc_cw63ucn03p.smil/playlist.m3u8
 http://stream0.tv41.ru/live.m3u8
 #EXTINF:-1 tvg-id="sibir24" tvg-name="Сибирь 24" group-title="Региональные",Сибирь 24 [Full HD]
 #EXTGRP:Региональные
-https://live-gtrk.smotrim.ru/vgtrk/krasnoyarsk/sibir24-hd/index.m3u8
+https://live-gtrk.smotrim.ru/vgtrk/novosibirsk/sibir24-hd/index.m3u8
 #EXTINF:-1 tvg-id="simfer24" tvg-name="Симферополь 24" group-title="Региональные",Симферополь 24
 #EXTGRP:Региональные
 https://simf.1tvcrimea.ru/simferopol24.m3u8
@@ -910,9 +769,6 @@ https://sitv.ru/vgtrk/stv.m3u8
 #EXTINF:-1 tvg-id="svoyo-tv-berezniki" tvg-name="Своё ТВ" group-title="Региональные",Своё ТВ [Full HD]
 #EXTGRP:Региональные
 https://svoetv.mediacdn.ru/cdn/svoetv/playlist.m3u8
-#EXTINF:-1 tvg-id="ct24-cz" tvg-name="Т24" group-title="Региональные",Т24 [Full HD]
-#EXTGRP:Региональные
-https://stream8.cinerama.uz/1037/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="ct24-cz" tvg-name="Т24" group-title="Региональные",Т24 [SD]
 #EXTGRP:Региональные
 http://178.134.1.158:8081/t24/index.m3u8
@@ -931,18 +787,12 @@ https://streaming.astrakhan.ru/telplushd/playlist.m3u8
 #EXTINF:-1 tvg-id="TKR.ru" tvg-name="ТКР" group-title="Региональные",ТКР [Full HD]
 #EXTGRP:Региональные
 http://live.tkr.cdnvideo.ru/tkr/tkr.sdp/playlist.m3u8
-#EXTINF:-1 tvg-id="tnv-planeta" tvg-name="ТНВ-Планета" group-title="Региональные",ТНВ-Планета [Full HD]
-#EXTGRP:Региональные
-https://stream8.cinerama.uz/1062/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="tnv-planeta" tvg-name="ТНВ-Планета" group-title="Региональные",ТНВ-Планета [SD]
 #EXTGRP:Региональные
 https://planeta.mediacdn.ru/cdn/tnvplanet/playlist.m3u8
 #EXTINF:-1 tvg-id="tnv" tvg-name="ТНВ-Татарстан" group-title="Региональные",ТНВ-Татарстан [HD]
 #EXTGRP:Региональные
 https://user91229.clients-cdnnow.ru/hls/user91229_1.m3u8
-#EXTINF:-1 tvg-id="tochka-otryva" tvg-name="Точка отрыва" group-title="Региональные",Точка отрыва [SD]
-#EXTGRP:Региональные
-https://stream8.cinerama.uz/1031/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="Tonus.ru" tvg-name="Тонус" group-title="Региональные",Тонус [SD]
 #EXTGRP:Региональные
 http://194.143.148.28:8080/Mir24/index.m3u8
@@ -972,7 +822,7 @@ https://streaming.thestream.cyou/live/7006.m3u8
 http://tele2dvrnat01-02.cdnvideo.ru/stream/NAT_Volga/hls/1920x1080@4504/playlist.m3u8
 #EXTINF:-1 tvg-id="volgograd-24" tvg-name="Волгоград 24" group-title="Региональные",Волгоград 24 [Full HD]
 #EXTGRP:Региональные
-https://live-gtrk.smotrim.ru/vgtrk/volgograd/volgograd24-hd/index.m3u8
+https://live-gtrk.smotrim.ru/vgtrk/volgograd/russia1-hd/index.m3u8
 #EXTINF:-1 tvg-id="vostok-24" tvg-name="Восток 24" group-title="Региональные",Восток 24
 #EXTGRP:Региональные
 #EXTVLCOPT:http-user-agent=WINK/1.40.1 (AndroidTV/9) HlsWinkPlayer
@@ -1000,7 +850,7 @@ http://88.212.7.14/live/test_home_uhd_tizen/playlist.m3u8
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/myzen_tv/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-id="tri-angela" tvg-name="Три Ангела" group-title="Религиозные",Три Ангела [HD]
 #EXTGRP:Религиозные
-https://3abn.bozztv.com/3abn2/Rus_live/smil:Rus_live.smil/playlist.m3u8
+https://hls.tv.3angels.ru/stream.m3u8
 #EXTINF:-1 tvg-id="angel-tv" tvg-name="Angel TV" group-title="Религиозные",Angel TV [HD]
 #EXTGRP:Религиозные
 https://janya-digimix.akamaized.net/vglive-sk-955415/russia/ngrp:angelrussia_all/playlist.m3u8
@@ -1009,7 +859,7 @@ https://janya-digimix.akamaized.net/vglive-sk-955415/russia/ngrp:angelrussia_all
 https://cityeden.catcast.tv/content/34246/index.m3u8
 #EXTINF:-1 tvg-id="nadezhda" tvg-name="Надежда" group-title="Религиозные",Надежда [HD]
 #EXTGRP:Религиозные
-https://live-tvhope.cdnvideo.ru/tvhope-pull/tvhope_1/playlist.m3u8
+https://tvhope.cdnvideo.ru/tvhope-pull/tvhope_1/playlist.m3u8
 #EXTINF:-1 tvg-id="xuzur-tv" tvg-name="Хузур ТВ" group-title="Религиозные",Хузур ТВ [Full HD]
 #EXTGRP:Религиозные
 https://hls-mycdn08724960135.cdnvideo.ru/mycdn08724960135/stream1/playlist.m3u8
@@ -1018,7 +868,7 @@ https://hls-mycdn08724960135.cdnvideo.ru/mycdn08724960135/stream1/playlist.m3u8
 https://edge2.uk.kab.tv/live/tvrus-rus-medium/playlist.m3u8
 #EXTINF:-1 tvg-id="LifeTV.ee" tvg-name="Life TV" group-title="Религиозные",Life TV
 #EXTGRP:Религиозные
-https://lifetv.bitflip.ee/live/stream1.m3u8
+http://lifetv.bitflip.ee/live/stream1_1/index.m3u8
 #EXTINF:-1 tvg-id="ManaTserkovOnlayn.pt" tvg-name="Mana Tserkov' Onlayn" group-title="Религиозные",Mana Tserkov' Onlayn [Full HD]
 #EXTGRP:Религиозные
 https://w2.manasat.com/tserkov-online/smil:tserkov-online.smil/playlist.m3u8
@@ -1040,9 +890,6 @@ https://5f05e059699ae.streamlock.net/WEB_Vera24/ngrp:Vera24.stream-adaptive/play
 #EXTINF:-1 tvg-id="ANTENNAFamily.ru" tvg-name="ANTENNA Для всей семьи" group-title="Семейные",ANTENNA Для всей семьи
 #EXTGRP:Семейные
 https://live.antenna-tv.com/dlya-semi/index.m3u8
-#EXTINF:-1 tvg-id="SevimliTV.uz" tvg-name="Sevimli TV" group-title="Семейные",Sevimli TV [Full HD]
-#EXTGRP:Семейные
-https://stream8.cinerama.uz/1017/tracks-v1a1/playlist.m3u8
 #EXTINF:-1 tvg-id="5minuttishiny.ru" tvg-name="Пять минут тишины" group-title="Сериалы",Пять минут тишины [Full HD]
 #EXTGRP:Сериалы
 https://cdn-dvr.ntv.ru/5_minut_tishiny/index.m3u8
@@ -1118,27 +965,18 @@ https://live-vgtrksmotrim.cdnvideo.ru/vgtrksmotrim/smotrim-live-01.smil/playlist
 #EXTINF:-1 tvg-id="ApsuaTV.ge" tvg-name="Apsua TV" group-title="СНГ и зарубежье",Apsua TV [Full HD]
 #EXTGRP:СНГ и зарубежье
 https://gcmx3v3owcj.a.trbcdn.net/livemaster/ba7pu_fgej0zelpw.smil/playlist.m3u8?blstid=null
-#EXTINF:-1 tvg-id="DasturxonTV.uz" tvg-name="Dasturxon TV" group-title="СНГ и зарубежье",Dasturxon TV [SD]
-#EXTGRP:СНГ и зарубежье
-https://stream8.cinerama.uz/1206/tracks-v1a1/playlist.m3u8
 #EXTINF:-1 tvg-id="moldova-1" tvg-name="Moldova 1" group-title="СНГ и зарубежье",Moldova 1 [Full HD]
 #EXTGRP:СНГ и зарубежье
 https://v0.trm.md/static/streaming-playlists/hls/9b79338b-1870-4cd7-91d4-0f6ce5cac7ca/master.m3u8
 #EXTINF:-1 tvg-id="moldova-2" tvg-name="Moldova 2" group-title="СНГ и зарубежье",Moldova 2 [Full HD]
 #EXTGRP:СНГ и зарубежье
 https://v0.trm.md/static/streaming-playlists/hls/d5fafab0-9c37-4746-9e7a-b2d6c0427015/master.m3u8
-#EXTINF:-1 tvg-id="ozbekiston-uz" tvg-name="O'zbekiston" group-title="СНГ и зарубежье",O'zbekiston [SD]
-#EXTGRP:СНГ и зарубежье
-https://stream8.cinerama.uz/1001/tracks-v1a1/playlist.m3u8
-#EXTINF:-1 tvg-id="TaraqqiyotTV.uz" tvg-name="Taraqqiyot TV" group-title="СНГ и зарубежье",Taraqqiyot TV [Full HD]
-#EXTGRP:СНГ и зарубежье
-https://stream8.cinerama.uz/1204/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="tcb" tvg-name="TSV" group-title="СНГ и зарубежье",TSV [Full HD]
 #EXTGRP:СНГ и зарубежье
 https://tsv.md/stream/hls/tsv-online/index.m3u8
 #EXTINF:-1 tvg-id="Turkmenistan.tm" tvg-name="Turkmenistan" group-title="СНГ и зарубежье",Turkmenistan
 #EXTGRP:СНГ и зарубежье
-https://alpha.tv.online.tm/hls/ch007.m3u8
+https://alpha.tv.online.tm/legacyhls/ch007.m3u8
 #EXTINF:-1 tvg-id="TV1KG.kg" tvg-name="TV1.KG" group-title="СНГ и зарубежье",TV1.KG [Full HD]
 #EXTGRP:СНГ и зарубежье
 http://212.2.225.30:1935/live/site.stream/playlist.m3u8
@@ -1178,19 +1016,13 @@ http://185.23.80.23:8080/MATCH_PREMIER/index.m3u8
 http://31.148.5.241/kanal_3/index.m3u8
 #EXTINF:-1 tvg-id="MatchUltra.ru" tvg-name="Матч! Ультра" group-title="Спорт",Матч! Ультра [SD]
 #EXTGRP:Спорт
-http://45.132.87.69:8080/match/index.m3u8
+http://tv.tuva.ru/machtv/index.m3u8
 #EXTINF:-1 tvg-id="m1global" tvg-name="MMA-TV.com" group-title="Спорт",MMA-TV.com [Full HD]
 #EXTGRP:Спорт
 https://streams2.sofast.tv/vglive-sk-462904/playlist.m3u8
 #EXTINF:-1 tvg-id="sportivny" tvg-name="Спортивный" group-title="Спорт",Спортивный [Full HD]
 #EXTGRP:Спорт
 https://live-3.otcnet.ru/sportivny/index.m3u8
-#EXTINF:-1 tvg-id="trace-sport-stars" tvg-name="Trace Sport Stars" group-title="Спорт",Trace Sport Stars [HD]
-#EXTGRP:Спорт
-https://stream8.cinerama.uz/1274/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="viasat-sport" tvg-name="viju+ Sport" group-title="Спорт",viju+ Sport [Full HD]
-#EXTGRP:Спорт
-https://stream8.cinerama.uz/1229/tracks-v1a1/mono.m3u8
 #EXTINF:-1 tvg-id="viasat-sport" tvg-name="viju+ Sport" group-title="Спорт",viju+ Sport [SD]
 #EXTGRP:Спорт
 http://31.148.5.241/Viasat_Sport/index.m3u8
@@ -1230,7 +1062,7 @@ https://live-uvelirochka.cdnvideo.ru/uvelirochka/uvelirochka_720p3/playlist.m3u8
 https://zabava-htlive.cdn.ngenix.net/hls/CH_2X2/variant.m3u8
 #EXTINF:-1 tvg-id="2na2" tvg-name="2х2" group-title="Федеральные",2х2 [SD]
 #EXTGRP:Федеральные
-http://185.23.80.23:8080/2x2/index.m3u8
+http://flussonic.mkpnet.ru/tv-17540fb90079a865/video.m3u8
 #EXTINF:-1 tvg-id="karusel" tvg-name="Карусель" group-title="Федеральные",Карусель [Full HD]
 #EXTGRP:Федеральные
 https://stream.russian-tv.com/stream?channel=karusel
@@ -1269,7 +1101,7 @@ https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8
 http://178.217.49.7/1/index.m3u8
 #EXTINF:-1 tvg-id="pervy" tvg-name="Первый канал" group-title="Федеральные",Первый канал [HD]
 #EXTGRP:Федеральные
-https://stream8.cinerama.uz/1214/tracks-v1a1/mono.m3u8
+http://94.250.255.172/ptv/vitrina/ch.php?id=aHR0cHM6Ly9tZWRpYS5tZWRpYXZpdHJpbmEucnUvYmFsYW5jZXIvdjMvMXR2LzF0dmNoL3N0cmVhbXMuanNvbg
 #EXTINF:-1 tvg-id="che" tvg-name="Че!" group-title="Федеральные",Че!
 #EXTGRP:Федеральные
 #EXTVLCOPT:http-user-agent=WINK/1.44.1 (AndroidTV/9) HlsWinkPlayer
@@ -1293,17 +1125,14 @@ https://vod.tuva.ru/friday/index.m3u8
 http://igi-hls.cdnvideo.ru/igi/igi_tcode/playlist.m3u8
 #EXTINF:-1 tvg-id="mir" tvg-name="МИР" group-title="Федеральные",МИР [Full HD]
 #EXTGRP:Федеральные
-https://stream8.cinerama.uz/1218/tracks-v1a1/mono.m3u8
+http://hls.mirtv.cdnvideo.ru/mirtv-parampublish/mirtv_2500/playlist.m3u8
 #EXTINF:-1 tvg-id="mir" tvg-name="МИР" group-title="Федеральные",МИР
 #EXTGRP:Федеральные
 #EXTVLCOPT:http-user-agent=WINK/1.40.1 (AndroidTV/9) HlsWinkPlayer
-https://zabava-htlive.cdn.ngenix.net/hls/CH_MIR/variant.m3u8
+https://zabava-htlive.cdn.ngenix.net/hls/CH_MIR_7/variant.m3u8
 #EXTINF:-1 tvg-id="mir" tvg-name="МИР" group-title="Федеральные",МИР [SD]
 #EXTGRP:Федеральные
-http://45.153.24.78/MIR/index.m3u8
-#EXTINF:-1 tvg-id="mir-24" tvg-name="МИР 24" group-title="Федеральные",МИР 24 [Full HD]
-#EXTGRP:Федеральные
-https://stream8.cinerama.uz/1219/tracks-v1a1/mono.m3u8
+https://tvcdn01.oktv.kz/tv/mir/index.m3u8
 #EXTINF:-1 tvg-id="n-tv-hd-de" tvg-name="НТВ" group-title="Федеральные",НТВ [Full HD]
 #EXTGRP:Федеральные
 https://cdn-dvr.ntv.ru/ntv0_hd/index.m3u8
@@ -1345,13 +1174,13 @@ https://zabava-htlive.cdn.ngenix.net/hls/CH_RENTV/variant.m3u8
 http://185.23.80.23:8080/REN/index.m3u8
 #EXTINF:-1 tvg-id="rt-news" tvg-name="RT" group-title="Федеральные",RT [Full HD]
 #EXTGRP:Федеральные
-https://wisewatchoott.wiseplayout.com/RT/master.m3u8
+http://186.33.57.100:8000/play/a2sl/index.m3u8
 #EXTINF:-1 tvg-id="rt-news" tvg-name="RT" group-title="Федеральные",RT [HD]
 #EXTGRP:Федеральные
 http://212.5.144.156:8080/rt/index.m3u8
 #EXTINF:-1 tvg-id="rtd-en" tvg-name="RT Док" group-title="Федеральные",RT Док [Full HD]
 #EXTGRP:Федеральные
-https://rt-doc.rttv.com/dvr/rtdru/playlist.m3u8
+https://rt-rtd.rttv.com/live/rtdoc/playlist.m3u8
 #EXTINF:-1 tvg-id="rtd-en" tvg-name="RT Док" group-title="Федеральные",RT Док [HD]
 #EXTGRP:Федеральные
 https://streaming.thestream.cyou/live/554.m3u8
@@ -1360,47 +1189,48 @@ https://streaming.thestream.cyou/live/554.m3u8
 https://streaming.televizor-24-tochka.ru/live/211.m3u8
 #EXTINF:-1 tvg-id="rtr-planeta-amerika" tvg-name="РТР-Планета" group-title="Федеральные",РТР-Планета [HD]
 #EXTGRP:Федеральные
-https://stream.smotrim.ru/hls/planeta_rtr_sng/playlist.m3u8?entity=channel&id=512&sign=2abaa592de074d65809a10b6bacc4410
+https://stream.smotrim.ru/hls/planeta_rtr_asia/playlist.m3u8?entity=channel&id=511&sign=d1fe06cd922b67e412719536998fa43d
 #EXTINF:-1 tvg-id="rossia1" tvg-name="Россия 1" group-title="Федеральные",Россия 1 [Full HD]
 #EXTGRP:Федеральные
-https://stream.smotrim.ru/hls2/russia_hd/playlist_6.m3u8
+https://live.smotrim.ru/vgtrk/0/russia1-hd/index.m3u8
 #EXTINF:-1 tvg-id="rossia1" tvg-name="Россия 1" group-title="Федеральные",Россия 1
 #EXTGRP:Федеральные
 #EXTVLCOPT:http-user-agent=WINK/1.40.1 (AndroidTV/9) HlsWinkPlayer
 https://zabava-htlive.cdn.ngenix.net/hls/CH_RUSSIA1/variant.m3u8
 #EXTINF:-1 tvg-id="rossia1" tvg-name="Россия 1" group-title="Федеральные",Россия 1 [SD]
 #EXTGRP:Федеральные
-https://live-gtrk.smotrim.ru/vgtrk/anadyr/russia1-sd/index.m3u8
-#EXTINF:-1 tvg-id="rossia-24" tvg-name="Россия 24" group-title="Федеральные",Россия 24 [Full HD]
-#EXTGRP:Федеральные
-https://stream.smotrim.ru/hls2/russia24_hd/playlist_5.m3u8
+http://109.207.243.18/2/index.m3u8
 #EXTINF:-1 tvg-id="rossia-24" tvg-name="Россия 24" group-title="Федеральные",Россия 24
 #EXTGRP:Федеральные
-#EXTVLCOPT:http-user-agent=WINK/1.40.1 (AndroidTV/9) HlsWinkPlayer
-http://zabava-htlive.cdn.ngenix.net/hls/CH_RUSSIA24/variant.m3u8
+http://dmi3y-tv.online/hls/smotrim/T2/CH_RUSSIA24_INT.m3u8
+#EXTINF:-1 tvg-id="rossia-24" tvg-name="Россия 24" group-title="Федеральные",Россия 24 [Full HD]
+#EXTGRP:Федеральные
+https://live.smotrim.ru/vgtrk/0/russia24-hd/1080p.m3u8
 #EXTINF:-1 tvg-id="rossia-24" tvg-name="Россия 24" group-title="Федеральные",Россия 24 [SD]
 #EXTGRP:Федеральные
-https://live-gtrk.smotrim.ru/vgtrk/abakan/russia24-sd/index.m3u8
+https://stream.smotrim.ru/hls2/russia24_int/playlist_3.m3u8
 #EXTINF:-1 tvg-id="rossia-24" tvg-name="Россия 24" group-title="Федеральные",Россия 24 [HD]
 #EXTGRP:Федеральные
 https://live.smotrim.ru/vgtrk/0/russia24-hd/720p.m3u8
 #EXTINF:-1 tvg-id="kultura" tvg-name="Россия Культура" group-title="Федеральные",Россия Культура [Full HD]
 #EXTGRP:Федеральные
-https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8
+https://live-gtrk.smotrim.ru/vgtrk/2/kultura-hd/index.m3u8
 #EXTINF:-1 tvg-id="kultura" tvg-name="Россия Культура" group-title="Федеральные",Россия Культура
 #EXTGRP:Федеральные
-#EXTVLCOPT:http-user-agent=WINK/1.40.1 (AndroidTV/9) HlsWinkPlayer
-http://zabava-htlive.cdn.ngenix.net/hls/CH_RUSSIAK/variant.m3u8
+#EXTVLCOPT:http-user-agent=WINK/1.44.1 (AndroidTV/9) HlsWinkPlayer
+https://zabava-htlive.cdn.ngenix.net/hls/CH_RUSSIAK/variant.m3u8
 #EXTINF:-1 tvg-id="kultura" tvg-name="Россия Культура" group-title="Федеральные",Россия Культура [SD]
 #EXTGRP:Федеральные
-https://stream8.cinerama.uz/1048/tracks-v1a1/mono.m3u8
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36
+#EXTVLCOPT:http-referrer=https://televizor24tochka.ru/
+https://streaming.televizor-24-tochka.ru/live/9.m3u8
 #EXTINF:-1 tvg-id="solnce" tvg-name="Солнце" group-title="Федеральные",Солнце
 #EXTGRP:Федеральные
 #EXTVLCOPT:http-user-agent=WINK/1.40.1 (AndroidTV/9) HlsWinkPlayer
 http://zabava-htlive.cdn.ngenix.net/hls/CH_DISNEY/variant.m3u8
 #EXTINF:-1 tvg-id="solnce" tvg-name="Солнце" group-title="Федеральные",Солнце [SD]
 #EXTGRP:Федеральные
-http://217.114.191.150/Solnce/index.m3u8
+https://tv.mediacdn.ru/live/solntse/playlist.m3u8
 #EXTINF:-1 tvg-id="spas" tvg-name="Спас" group-title="Федеральные",Спас
 #EXTGRP:Федеральные
 #EXTVLCOPT:http-user-agent=WINK/1.40.1 (AndroidTV/9) HlsWinkPlayer
@@ -1446,10 +1276,7 @@ https://zabava-htlive.cdn.ngenix.net/hls/CH_TNT4/variant.m3u8
 https://zabava-htlive.cdn.ngenix.net/hls/CH_TVC/variant.m3u8
 #EXTINF:-1 tvg-id="tvcentr" tvg-name="ТВ Центр" group-title="Федеральные",ТВ Центр [SD]
 #EXTGRP:Федеральные
-https://fs.uplink.kz/tvc/mono.m3u8?token=onlinetv
-#EXTINF:-1 tvg-id="tvci" tvg-name="ТВ Центр" group-title="Федеральные",ТВ Центр [SD]
-#EXTGRP:Федеральные
-https://stream8.cinerama.uz/1281/tracks-v1a1/mono.m3u8
+https://stitch.teletarget.ru/vintera/tvcsd/index.m3u8
 #EXTINF:-1 tvg-id="tv3-ee" tvg-name="ТВ-3" group-title="Федеральные",ТВ-3
 #EXTGRP:Федеральные
 #EXTVLCOPT:http-user-agent=WINK/1.44.1 (AndroidTV/9) HlsWinkPlayer
@@ -1469,7 +1296,7 @@ http://178.134.1.158:8081/U/index.m3u8
 https://bl.rutube.ru/livestream/5c9327074e25ca86f3111d4085cbbb65/index.m3u8?e=2066519758&s=9cPc1rCGu6M932eqrifRhQ&scheme=https
 #EXTINF:-1 tvg-id="zvezda" tvg-name="Звезда" group-title="Федеральные",Звезда [Full HD]
 #EXTGRP:Федеральные
-https://tvchannelstream1.tvzvezda.ru/cdn/tvzvezda/playlist.m3u8
+https://tvzvezda.bonus-tv.ru/cdn/tvzvezda/playlist.m3u8
 #EXTINF:-1 tvg-id="zvezda" tvg-name="Звезда" group-title="Федеральные",Звезда
 #EXTGRP:Федеральные
 #EXTVLCOPT:http-user-agent=WINK/1.40.1 (AndroidTV/9) HlsWinkPlayer
