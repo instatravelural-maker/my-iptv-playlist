@@ -152,6 +152,7 @@ PROBE_TIMEOUT = 12
 PROBE_WORKERS = 32
 AUDIO_PROBE_TIMEOUT = int(os.environ.get("AUDIO_PROBE_TIMEOUT", "12"))
 AUDIO_PROBE_WORKERS = int(os.environ.get("AUDIO_PROBE_WORKERS", "6"))
+STABILITY_TEST_SECONDS = max(0, int(os.environ.get("STREAM_STABILITY_SECONDS", "300")))
 PROBE_USER_AGENT = "VLC/3.0.20 LibVLC/3.0.20"
 UNSUPPORTED_CODEC_RE = re.compile(
     r"decoder.*not found|unknown decoder|unsupported codec|"
@@ -161,8 +162,8 @@ UNSUPPORTED_CODEC_RE = re.compile(
 
 # Защита рабочего плейлиста: не перезаписывать его, если новая сборка
 # резко меньше предыдущей.
-# Existing playlists contain large excluded music and non-European sections.
-# Keep a meaningful floor while allowing this intentional policy migration.
+# Existing playlists may contain channels removed by stricter language,
+# source, and stream-verification requirements.
 MIN_KEEP_RATIO = 0.2
 MIN_KEEP_COUNT = 1
 
@@ -172,12 +173,13 @@ IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM UA
 VA XK
 """.split())
 RADIO_CATEGORY_RE = re.compile(r"\bradio\b|радио|\bfm\b", re.IGNORECASE)
-RADIO_NAME_RE = re.compile(r"\bradio\b|радио|\b\d{2,3}(?:[.,]\d)?\s*fm\b", re.IGNORECASE)
-MUSIC_SOURCE_GROUP_RE = re.compile(r"music|музык|radio|радио|\bfm\b", re.IGNORECASE)
+RADIO_NAME_RE = re.compile(r"\bradio\b|радио|\bfm\b", re.IGNORECASE)
+RADIO_URL_RE = re.compile(r"(?:^|[/_.-])(?:radio|rufm)(?:[/_.?&-]|$)", re.IGNORECASE)
+RADIO_SOURCE_GROUP_RE = RADIO_CATEGORY_RE
 
 
-def music_source_group(value):
-    return bool(MUSIC_SOURCE_GROUP_RE.search(str(value or "")))
+def radio_source_group(value):
+    return bool(RADIO_SOURCE_GROUP_RE.search(str(value or "")))
 
 # Сайты с HTML-страницами плеера, а не прямыми потоками.
 PAGE_HOSTS = (
@@ -189,22 +191,17 @@ PAGE_HOSTS = (
 RUSSIAN_CODES = {"rus", "ru", "russian", "русский"}
 
 EXCLUDED_COUNTRIES = {
-    "KZ": "Казахстан",
     "UA": "Украина",
 }
 
-EXCLUDED_FEED_RE = re.compile(r"^(kazakhstan|ukraine)$", re.IGNORECASE)
+EXCLUDED_FEED_RE = re.compile(r"^(?:ukraine|украина)$", re.IGNORECASE)
 
 EXCLUDED_NAME_RE = re.compile(
-    r"kazakh|казах|ukrain|украин",
+    r"ukrain|украин",
     re.IGNORECASE,
 )
 
 CYRILLIC_RE = re.compile(r"[А-Яа-яЁё]")
-
-# Буквы казахского, украинского и монгольского алфавитов, которых нет
-# в русском: так отсекаем каналы без метаданных не на русском языке.
-NON_RUSSIAN_CYRILLIC_RE = re.compile(r"[ӘәҒғҚқҢңҰұҺһІіЄєЇїҐґӨөҮү]")
 
 # Классификация по названию (имя, альтернативные имена, заголовок потока).
 # Порядок важен: срабатывает первое совпадение.
@@ -316,6 +313,7 @@ CATEGORY_MAP = [
     ("lifestyle", "Стиль жизни"),
     ("auto", "Авто"),
     ("business", "Бизнес"),
+    ("music", "Музыкальные телеканалы"),
     ("culture", "Культура"),
     ("religious", "Религиозные"),
     ("shop", "Телемагазины"),
@@ -329,12 +327,6 @@ CATEGORY_MAP = [
     ("interactive", "Интерактивные"),
     ("general", "Общие"),
 ]
-
-MUSIC_NAME_RE = re.compile(
-    r"music|музык|муз[\s-]?тв|музон",
-    re.IGNORECASE,
-)
-
 
 def fetch_json(name):
     """Fetch one iptv-org API document with bounded retries and safe caching."""
@@ -559,7 +551,7 @@ def load_local_iptvorg_data(name):
             if not channel_id or not url.startswith(("http://", "https://")):
                 continue
             title, quality = split_title(info)
-            stream = stream_from_m3u(info, extras, title, quality)
+            stream = stream_from_m3u(info, extras, title, quality, url)
             collected.append({
                 "channel": channel_id,
                 "feed": feed_id,
@@ -595,25 +587,15 @@ def language_is_russian(languages):
     return False
 
 
-def is_music_channel(channel, stream=None):
-    categories = set(channel.get("categories") or [])
-
-    if "music" in categories:
-        return True
-
-    # Official channel names may be transliterated while the Russian music
-    # indicator appears only in an alias or stream title (e.g. Multimuzyka).
-    names = channel_names(channel, stream)
-    names.append(channel.get("id", ""))
-    return any(MUSIC_NAME_RE.search(name) for name in names)
-
-
 def is_radio_channel(channel, stream=None):
     categories = {str(value).lower() for value in (channel.get("categories") or [])}
     if "radio" in categories:
         return True
     names = channel_names(channel, stream)
-    return any(RADIO_NAME_RE.search(name) for name in names)
+    if any(RADIO_NAME_RE.search(name) for name in names):
+        return True
+    stream_url = str((stream or {}).get("url") or "")
+    return bool(RADIO_URL_RE.search(urlparse(stream_url).path))
 
 
 def channel_country(channel, stream=None):
@@ -627,21 +609,43 @@ def channel_country(channel, stream=None):
 
 def allowed_tv_channel(channel, stream=None, feed=None):
     """Allow Russian-language TV only."""
-    if is_music_channel(channel, stream) or is_radio_channel(channel, stream):
-        return False, "Музыкальный канал или радио"
-    country = channel_country(channel, stream)
-    if country == "RU":
-        return True, ""
-    if feed and language_is_russian(feed.get("languages")):
+    excluded = excluded_country(
+        {"country": channel_country(channel, stream)}, channel.get("id", ""),
+    )
+    if excluded or excluded_title(" ".join(channel_names(channel, stream))):
+        return False, "Украинский канал"
+    if excluded_feed(feed):
+        return False, "Украинская версия канала"
+    if is_radio_channel(channel, stream):
+        return False, "Радиостанция"
+    languages = []
+    if feed:
+        feed_languages = feed.get("languages") or []
+        languages.extend([feed_languages] if isinstance(feed_languages, str) else feed_languages)
+    if stream:
+        stream_languages = stream.get("languages") or []
+        languages.extend([stream_languages] if isinstance(stream_languages, str) else stream_languages)
+        if stream.get("language"):
+            languages.append(stream["language"])
+    channel_languages = channel.get("languages") or []
+    languages.extend([channel_languages] if isinstance(channel_languages, str) else channel_languages)
+    if language_is_russian(languages):
         return True, ""
     return False, "Нет подтверждения русского языка"
 
 
 def discovery_brand(channel):
     text = " ".join(channel_names(channel)).lower()
-    if "discovery" not in text:
-        return ""
-    return "Investigation Discovery (ID)" if "investigation" in text or "id discovery" in text else "Discovery Channel"
+    normalized = re.sub(r"[^a-z0-9]+", " ", text).strip()
+    if "investigation discovery" in normalized or re.search(r"\bid discovery\b", normalized):
+        return "Investigation Discovery (ID)"
+    if "nat geo wild" in normalized or "national geographic wild" in normalized:
+        return "Nat Geo Wild"
+    if "national geographic" in normalized or re.search(r"\bnat geo\b", normalized):
+        return "National Geographic"
+    if re.search(r"\bdiscovery channel\b", normalized):
+        return "Discovery Channel"
+    return ""
 
 
 def channel_names(channel, stream=None):
@@ -753,7 +757,7 @@ def catalog_id(channel):
 
 def is_international(channel):
     country = str(channel.get("country") or "").upper()
-    return bool(country) and country != "RU" and not is_music_channel(channel)
+    return bool(country) and country != "RU"
 
 
 def channel_group(channel, stream):
@@ -961,21 +965,18 @@ def excluded_country(channel=None, channel_id=""):
         country = str(
             channel.get("country") or ""
         ).strip().upper()
+        if country in {"UKRAINE", "УКРАИНА"}:
+            return EXCLUDED_COUNTRIES["UA"]
 
         if country in EXCLUDED_COUNTRIES:
             return EXCLUDED_COUNTRIES[country]
 
     value = str(channel_id or "").strip()
 
-    match = re.search(
-        r"\.(kz|ua)(?:@[^\s]*)?$",
-        value,
-        re.IGNORECASE,
-    )
+    match = re.search(r"(?:\.|-|:)ua(?:@[^\s]*)?$", value, re.IGNORECASE)
 
     if match:
-        code = match.group(1).upper()
-        return EXCLUDED_COUNTRIES.get(code, "")
+        return EXCLUDED_COUNTRIES["UA"]
 
     return ""
 
@@ -995,32 +996,25 @@ def add_manual_file(path, default_group, entries, seen_urls, stats):
             continue
 
         manual_channel_id = get_attribute(info, "tvg-id")
-        excluded = excluded_country(channel_id=manual_channel_id)
-
-        if excluded:
-            stats[f"{excluded} исключена (ручные списки)"] += 1
-            continue
-
         title, quality = split_title(info)
         country = get_attribute(info, "tvg-country").upper()
+        excluded = excluded_country(
+            channel={"country": country}, channel_id=manual_channel_id,
+        )
+        if excluded or excluded_title(title or manual_channel_id):
+            stats[f"{excluded or 'Украина'} исключена (ручные списки)"] += 1
+            continue
+
         language = get_attribute(info, "tvg-language").lower()
         manual_channel = {
             "id": manual_channel_id,
             "name": get_attribute(info, "tvg-name") or title,
             "country": country,
-            "categories": (["music"] if "музык" in get_attribute(info, "group-title").lower()
-                            or "music" in get_attribute(info, "group-title").lower()
-                            else ["radio"] if RADIO_CATEGORY_RE.search(get_attribute(info, "group-title"))
+            "categories": (["radio"] if RADIO_CATEGORY_RE.search(get_attribute(info, "group-title"))
                             else []),
         }
-        manual_stream = stream_from_m3u(info, extras, title, quality)
+        manual_stream = stream_from_m3u(info, extras, title, quality, stream_url)
         approved, reason = allowed_tv_channel(manual_channel, manual_stream)
-        if language in RUSSIAN_CODES:
-            approved = not is_music_channel(manual_channel) and not is_radio_channel(manual_channel, manual_stream)
-            reason = "" if approved else "Музыкальный канал или радио"
-        if default_group == ADULT_GROUP:
-            approved = not is_music_channel(manual_channel) and not is_radio_channel(manual_channel, manual_stream)
-            reason = "" if approved else "Музыкальный канал или радио"
         if not approved:
             stats[f"Ручной список: {reason}"] += 1
             continue
@@ -1047,7 +1041,7 @@ def add_manual_file(path, default_group, entries, seen_urls, stats):
             prefix, duration, tail = match.groups()
             info = f'{prefix}{duration} group-title="{group}"{tail}'
 
-        stream = stream_from_m3u(info, extras, title, quality)
+        stream = stream_from_m3u(info, extras, title, quality, stream_url)
         channel = {
             "id": manual_channel_id,
             "name": get_attribute(info, "tvg-name") or title,
@@ -1068,7 +1062,7 @@ def add_manual_file(path, default_group, entries, seen_urls, stats):
 
 
 def excluded_feed(feed):
-    """Kazakhstan/Ukraine versions of channels (feed "Kazakhstan" etc.)."""
+    """Exclude Ukrainian versions of channels, regardless of language."""
     if not feed:
         return ""
 
@@ -1076,30 +1070,14 @@ def excluded_feed(feed):
         match = EXCLUDED_FEED_RE.match(str(label or "").strip())
 
         if match:
-            return EXCLUDED_COUNTRIES[
-                "UA" if match.group(1).lower() == "ukraine" else "KZ"
-            ]
+            return EXCLUDED_COUNTRIES["UA"]
 
     return ""
 
 
 def excluded_title(title):
-    """Titles of Kazakhstan/Ukraine channels or non-Russian Cyrillic."""
-    return bool(
-        EXCLUDED_NAME_RE.search(title)
-        or NON_RUSSIAN_CYRILLIC_RE.search(title)
-    )
-
-
-def channel_is_russian(channel, feeds_by_channel):
-    """Fallback when the stream feed is missing from the catalog."""
-    if str(channel.get("country") or "").upper() == "RU":
-        return True
-
-    return any(
-        language_is_russian(feed.get("languages"))
-        for feed in feeds_by_channel.get(channel.get("id"), [])
-    )
+    """Identify explicitly Ukrainian channels by name."""
+    return bool(EXCLUDED_NAME_RE.search(title))
 
 
 def is_page_url(url):
@@ -1503,6 +1481,76 @@ def probe_video_with_retry(url, user_agent="", referrer=""):
     return result
 
 
+def stability_probe_result(returncode, output, elapsed, requested_seconds):
+    """Require both decoded media time and wall time to span the test window."""
+    if requested_seconds <= 0:
+        return "disabled"
+    if returncode:
+        return "unstable"
+
+    media_seconds = 0.0
+    for line in str(output or "").splitlines():
+        key, separator, value = line.partition("=")
+        if separator and key.strip() == "out_time_us":
+            try:
+                media_seconds = max(media_seconds, int(value.strip()) / 1_000_000)
+            except ValueError:
+                continue
+
+    threshold = requested_seconds * 0.9
+    return "ok" if media_seconds >= threshold and elapsed >= threshold else "unstable"
+
+
+def should_retain_unverified(status, url, previous_urls):
+    definitive_failures = {"no_video", "no_audio", "dead", "unstable"}
+    return status not in definitive_failures and url in previous_urls
+
+
+def probe_stream_stability(url, user_agent="", referrer=""):
+    """Decode video and audio continuously; reject short-lived/demo streams."""
+    if STABILITY_TEST_SECONDS <= 0:
+        return {"status": "disabled", "details": "stability test disabled"}
+
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return {"status": "unknown", "details": "ffmpeg is not installed"}
+
+    command = [ffmpeg, "-hide_banner", "-nostdin", "-v", "error",
+               "-rw_timeout", str((STABILITY_TEST_SECONDS + 30) * 1_000_000)]
+    if user_agent:
+        command.extend(["-user_agent", user_agent])
+    if referrer:
+        safe_referrer = str(referrer).replace("\r", "").replace("\n", "")
+        command.extend(["-headers", f"Referer: {safe_referrer}\r\n"])
+    command.extend([
+        "-progress", "pipe:1", "-nostats",
+        "-i", url, "-map", "0:v:0", "-map", "0:a:0",
+        "-t", str(STABILITY_TEST_SECONDS), "-f", "null", "-",
+    ])
+
+    started = time.monotonic()
+    try:
+        completed = subprocess.run(
+            command, capture_output=True, text=True,
+            timeout=STABILITY_TEST_SECONDS + 30, check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return {"status": "unknown", "details": "stability probe timeout"}
+    except OSError as error:
+        return {"status": "unknown", "details": f"ffmpeg error: {str(error)[:160]}"}
+
+    elapsed = time.monotonic() - started
+    status = stability_probe_result(
+        completed.returncode, completed.stdout, elapsed, STABILITY_TEST_SECONDS,
+    )
+    details = (
+        f"decoded {elapsed:.0f}s wall time; requested {STABILITY_TEST_SECONDS}s"
+        if status == "ok" else
+        (completed.stderr or "stream ended before the stability window").strip()[-200:]
+    )
+    return {"status": status, "details": details}
+
+
 def check_host_request(path):
     request = Request(
         CHECK_HOST_API + path,
@@ -1684,12 +1732,14 @@ def load_epg_channels():
     return names
 
 
-def stream_from_m3u(info, extras, title, quality):
+def stream_from_m3u(info, extras, title, quality, url=""):
     stream = {
         "title": title,
         "quality": quality,
+        "url": url,
         "user_agent": get_attribute(info, "http-user-agent"),
         "referrer": get_attribute(info, "http-referrer"),
+        "language": get_attribute(info, "tvg-language"),
     }
 
     for extra in extras:
@@ -1725,8 +1775,6 @@ def validate_m3u(output):
             group = get_attribute(line, "group-title").strip()
             if not group or group.lower() == "unsorted":
                 raise ValueError(f"Ошибка формата M3U: пустая/unsorted группа: {line}")
-            if "музык" in group.lower():
-                raise ValueError(f"Запрещённая категория в итоговом плейлисте: {group}")
         elif line.startswith("#EXTGRP:"):
             if current_info is None:
                 raise ValueError(f"Ошибка формата M3U: EXTGRP без EXTINF: {line}")
@@ -1747,8 +1795,8 @@ def validate_m3u(output):
                 raise ValueError(f"Пустой/дублирующий URL в M3U: {line}")
             if RADIO_NAME_RE.search(current_info.rsplit(",", 1)[-1]):
                 raise ValueError(f"Радиоканал в итоговом плейлисте: {current_info}")
-            if MUSIC_NAME_RE.search(current_info.rsplit(",", 1)[-1]):
-                raise ValueError(f"Музыкальный канал в итоговом плейлисте: {current_info}")
+            if RADIO_URL_RE.search(parsed.path):
+                raise ValueError(f"Радиопоток в итоговом плейлисте: {line}")
             seen_urls.add(line)
             if not current_group:
                 raise ValueError(f"Ошибка формата M3U: нет #EXTGRP для {current_info}")
@@ -1866,16 +1914,17 @@ def main():
             stats["Нет данных о канале"] += 1
             continue
 
-        # Исключаем Казахстан и Украину до проверки языка и музыки.
+        # Exclude Ukraine regardless of language; country is not a language signal.
         excluded = excluded_country(
             channel=channel,
             channel_id=channel_id,
         )
 
-        if excluded:
+        if excluded or excluded_title(" ".join(channel_names(channel))):
+            excluded = excluded or "Украина"
             stats[f"{excluded} исключена"] += 1
             record_exclusion(channel.get("name"), channel.get("country"), "", "",
-                             "iptv-org", stream_url, f"Страна {excluded} исключена")
+                             "iptv-org", stream_url, f"Украинский канал: {excluded}")
             continue
 
         feed = find_feed(
@@ -1887,7 +1936,8 @@ def main():
 
         excluded = excluded_feed(feed)
 
-        if excluded:
+        if excluded or excluded_title(" ".join(channel_names(channel))):
+            excluded = excluded or "Украина"
             stats[f"{excluded} исключена (версия канала)"] += 1
             record_exclusion(channel.get("name"), channel.get("country"),
                              ",".join(feed.get("languages") or []) if feed else "", "",
@@ -1904,7 +1954,7 @@ def main():
             continue
 
         group = channel_group(channel, stream)
-        stats["Разрешённые русские/европейские телеканалы"] += 1
+        stats["Разрешённые русскоязычные телеканалы"] += 1
 
         add_entry(channel, stream, group, stream_url, "iptv-org")
         if entries and entries[-1]["url"] == stream_url:
@@ -1935,12 +1985,13 @@ def main():
         channel = channels_by_id.get(tvg_id.split("@")[0])
 
         if (
-            excluded_country(channel=channel, channel_id=tvg_id)
-            or get_attribute(info, "tvg-country").upper()
-            in EXCLUDED_COUNTRIES
+            excluded_country(
+                channel={"country": get_attribute(info, "tvg-country")},
+                channel_id=tvg_id,
+            )
             or excluded_title(title)
         ):
-            stats["Free-TV: Казахстан/Украина исключены"] += 1
+            stats["Free-TV: украинские каналы исключены"] += 1
             continue
 
         if channel and channel.get("is_nsfw"):
@@ -1956,13 +2007,18 @@ def main():
 
         approved, reason = allowed_tv_channel(
             channel,
-            {"title": title, "country": get_attribute(info, "tvg-country")},
+            {
+                "title": title,
+                "country": get_attribute(info, "tvg-country"),
+                "language": get_attribute(info, "tvg-language"),
+                "url": stream_url,
+            },
         )
         if not approved:
             stats[f"Free-TV: {reason}"] += 1
             continue
 
-        stream = stream_from_m3u(info, extras, title, quality)
+        stream = stream_from_m3u(info, extras, title, quality, stream_url)
         group = channel_group(channel, stream)
         add_entry(channel, stream, group, stream_url, "Free-TV")
         if entries and entries[-1]["url"] == stream_url:
@@ -1994,8 +2050,8 @@ def main():
                 stats[f"{source}: кинозалы/рестримы пропущены"] += 1
                 continue
 
-            if music_source_group(source_group):
-                stats[f"{source}: музыка и радио исключены"] += 1
+            if radio_source_group(source_group):
+                stats[f"{source}: радиостанции исключены"] += 1
                 continue
 
             if not stream_url.startswith(("http://", "https://")):
@@ -2021,9 +2077,12 @@ def main():
 
             if (
                 excluded_country(channel=channel, channel_id=tvg_id)
-                or excluded_title(title)
+                or excluded_title(
+                    " ".join(channel_names(channel, {"title": title}))
+                    if channel else title
+                )
             ):
-                stats[f"{source}: Казахстан/Украина исключены"] += 1
+                stats[f"{source}: украинские каналы исключены"] += 1
                 continue
 
             if not channel:
@@ -2034,12 +2093,14 @@ def main():
                 tvg_id.split("@")[0], get_attribute(info, "tvg-feed"),
                 feeds_by_key, feeds_by_channel,
             )
-            approved, reason = allowed_tv_channel(channel, None, feed)
+            approved, reason = allowed_tv_channel(
+                channel, {"title": title, "url": stream_url}, feed,
+            )
             if not approved:
                 stats[f"{source}: {reason}"] += 1
                 continue
 
-            stream = stream_from_m3u(info, extras, title, quality)
+            stream = stream_from_m3u(info, extras, title, quality, stream_url)
             group = channel_group(channel, stream)
             add_entry(channel, stream, group, stream_url, source)
             if entries and entries[-1]["url"] == stream_url:
@@ -2134,6 +2195,31 @@ def main():
                 ))
         video_status = {item["url"]: result for item, result in zip(audio_targets, video_results)}
 
+        stability_targets = [
+            item for item in audio_targets
+            if audio_status.get(item["url"], {}).get("status") == "ok"
+            and video_status.get(item["url"], {}).get("status") == "ok"
+        ]
+        stability_results = {}
+        if stability_targets and STABILITY_TEST_SECONDS > 0:
+            print(
+                f"Проверяю стабильность декодирования "
+                f"({STABILITY_TEST_SECONDS} с): {len(stability_targets)} ..."
+            )
+            with ThreadPoolExecutor(AUDIO_PROBE_WORKERS) as pool:
+                checks = list(pool.map(
+                    lambda item: probe_stream_stability(
+                        item["url"],
+                        clean(item["stream"].get("user_agent")),
+                        clean(item["stream"].get("referrer")
+                              or item["stream"].get("http_referrer")),
+                    ),
+                    stability_targets,
+                ))
+            stability_results = {
+                item["url"]: result for item, result in zip(stability_targets, checks)
+            }
+
         audio_counts = Counter(result.get("status", "unknown") for result in audio_results)
         audio_status_counts.update(audio_counts)
         print(
@@ -2180,6 +2266,10 @@ def main():
             audio = audio_status.get(item["url"], {})
             audio_state = audio.get("status", "not_tested")
             video_decode = video_status.get(item["url"], {}).get("status", "not_tested")
+            stability = stability_results.get(item["url"], {})
+            stability_state = stability.get(
+                "status", "disabled" if STABILITY_TEST_SECONDS <= 0 else "not_tested",
+            )
 
             if us == "ok" and video_decode == "no_video":
                 status = "no_video"
@@ -2187,10 +2277,12 @@ def main():
                 status = "no_audio"
             elif us == "ok" and video_decode != "ok":
                 status = "video_unverified"
-            elif us == "ok" and audio_state in {"unknown", "unsupported"}:
-                # Do not silently delete a working video stream because the
-                # audio probe timed out or the container was not understood.
+            elif us == "ok" and audio_state != "ok":
                 status = "audio_unverified"
+            elif us == "ok" and stability_state == "unstable":
+                status = "unstable"
+            elif us == "ok" and stability_state != "ok":
+                status = "stability_unverified"
             elif us == "ok":
                 status = "ok"
             elif us == "dead" or ru == "dead":
@@ -2200,7 +2292,7 @@ def main():
             else:
                 status = "unverified"
 
-            if status not in {"ok", "audio_unverified", "video_unverified"}:
+            if status != "ok":
                 failed.add(item["url"])
 
             item["status"] = status
@@ -2209,14 +2301,19 @@ def main():
             item["audio_details"] = audio.get("details", "")
             item["video_decode"] = video_decode
             item["video_details"] = video_status.get(item["url"], {}).get("details", "")
+            item["stability_status"] = stability_state
+            item["stability_details"] = stability.get("details", "")
             probe[("новые" if new else "уже были", status)] += 1
 
-            if status == "unverified" and item["url"] in previous_urls:
+            if should_retain_unverified(status, item["url"], previous_urls):
                 item["group"] = UNVERIFIED_GROUP
 
-        retain_unverified = {item["url"] for item in targets
-                             if item.get("status") == "unverified"
-                             and item["url"] in previous_urls}
+        retain_unverified = {
+            item["url"] for item in targets
+            if should_retain_unverified(
+                item.get("status", ""), item["url"], previous_urls,
+            )
+        }
         entries = [item for item in entries
                    if item["url"] not in failed or item["url"] in retain_unverified]
         seen_urls -= failed - retain_unverified
@@ -2238,22 +2335,23 @@ def main():
                 "audio_status": audio.get("status", "not_tested"),
                 "audio_codecs": audio.get("codecs", ""),
                 "audio_details": audio.get("details", ""),
+                "stability_status": stability_results.get(item["url"], {}).get(
+                    "status", "disabled" if STABILITY_TEST_SECONDS <= 0 else "not_tested",
+                ),
+                "stability_details": stability_results.get(item["url"], {}).get("details", ""),
                 "decode_result": "video and audio decoded" if audio.get("status") == "ok"
                                  and video_status.get(item["url"], {}).get("status") == "ok"
                                  else "unverified",
                 "ottplayer_format": "valid" if result == "ok" else "valid structure; stream unverified",
-                "decision": "keep" if result == "ok" and video_status.get(item["url"], {}).get("status") in {"ok", "unknown"}
-                    and audio.get("status") in {"ok", "unknown", "unsupported"} else "exclude",
-                "exclusion_reason": "" if result == "ok" and video_status.get(item["url"], {}).get("status") in {"ok", "unknown"}
-                                    and audio.get("status") in {"ok", "unknown", "unsupported"}
+                "decision": "keep" if item.get("status") == "ok" else "exclude",
+                "exclusion_reason": "" if item.get("status") == "ok"
                                     else audio.get("details", "") or video_status.get(item["url"], {}).get("details", "")
-                                    or f"video probe: {result}; audio: {audio.get('status', 'not_tested')}",
+                                    or stability_results.get(item["url"], {}).get("details", "")
+                                    or f"status: {item.get('status')}",
                 "published": (
-                    "no" if audio.get("status") == "no_audio" or result != "ok"
-                    or video_status.get(item["url"], {}).get("status") == "no_video"
-                    else "yes" if audio.get("status") == "ok"
-                    and video_status.get(item["url"], {}).get("status") == "ok"
-                    else "yes - probe incomplete"
+                    "yes" if item.get("status") == "ok" else
+                    "yes - previously listed, verification incomplete"
+                    if item["url"] in retain_unverified else "no"
                 ),
             })
             last_row = report_rows[-1]
@@ -2268,19 +2366,29 @@ def main():
                 report_file,
                 fieldnames=["channel", "country", "language", "category", "source", "url",
                             "video_probe", "video_decode", "video_details", "audio_status",
-                            "audio_codecs", "audio_details", "decode_result", "ottplayer_format",
+                            "audio_codecs", "audio_details", "stability_status", "stability_details",
+                            "decode_result", "ottplayer_format",
                             "decision", "exclusion_reason", "published"],
             )
             writer.writeheader()
             writer.writerows(report_rows)
         print(f"Отчёт проверки сохранён: {CHECK_REPORT} ({len(report_rows)} ссылок)")
     else:
+        unchecked_new = [item for item in entries if item["url"] not in previous_urls]
+        for item in unchecked_new:
+            record_exclusion(
+                item["channel"].get("name"), channel_country(item["channel"]),
+                item.get("language", ""), item.get("group", ""), item["source"],
+                item["url"], "Поток не проверен: CHECK_NEW_STREAMS=0",
+            )
+        entries = [item for item in entries if item["url"] in previous_urls]
         for item in entries:
             if item["url"] in previous_unverified:
                 item["group"] = UNVERIFIED_GROUP
         report_fields = ["channel", "country", "language", "category", "source", "url",
                          "video_probe", "video_decode", "video_details", "audio_status",
-                         "audio_codecs", "audio_details", "decode_result", "ottplayer_format",
+                         "audio_codecs", "audio_details", "stability_status", "stability_details",
+                         "decode_result", "ottplayer_format",
                          "decision", "exclusion_reason", "published"]
         with CHECK_REPORT.open("w", newline="", encoding="utf-8-sig") as report_file:
             writer = csv.DictWriter(report_file, fieldnames=report_fields)
@@ -2294,25 +2402,31 @@ def main():
                     "video_probe": "not_checked", "video_decode": "not_checked",
                     "video_details": "CHECK_NEW_STREAMS=0", "audio_status": "not_checked",
                     "audio_codecs": "", "audio_details": "CHECK_NEW_STREAMS=0",
+                    "stability_status": "not_checked",
+                    "stability_details": "CHECK_NEW_STREAMS=0",
                     "decode_result": "not_checked", "ottplayer_format": "structure validated; media not checked",
-                    "decision": "keep pending stream check",
-                    "exclusion_reason": "", "published": "yes - stream not rechecked",
+                    "decision": "keep existing listing",
+                    "exclusion_reason": "", "published": "yes - existing, not rechecked",
                 })
         print(f"Непроверенные потоки записаны в {CHECK_REPORT}: {len(entries)}")
 
-    # Discovery candidates are probed like other streams, but are published
-    # only when their source is explicitly marked official.
+    # Required paid brands are never substituted or sourced from aggregators.
     discovery_rows = []
-    for brand in ("Discovery Channel", "Investigation Discovery (ID)"):
+    required_brands = (
+        "Discovery Channel", "Investigation Discovery (ID)",
+        "National Geographic", "Nat Geo Wild",
+    )
+    for brand in required_brands:
         relevant = [item for item in discovery_candidates if discovery_brand(item["channel"]) == brand]
         usable = [item for item in relevant if item.get("status") == "ok"
-                  and item.get("video_decode") == "ok" and item.get("audio_status") == "ok"]
+                  and item.get("video_decode") == "ok" and item.get("audio_status") == "ok"
+                  and item.get("stability_status") == "ok"]
         authorised = [item for item in usable if item.get("source") == "Официальные сайты"]
         discovery_rows.append({
             "канал": brand,
             "тип записи": "итог",
-            "результат": "Официальный публичный поток прошёл проверку" if authorised else
-                         "Нет подтверждённого официального публичного потока; агрегаторные ссылки не включены",
+            "результат": "Легальный публичный поток прошёл техническую проверку" if authorised else
+                         "Не найден подтверждённый легальный публичный поток; подмена и агрегаторные ссылки исключены",
             "кандидатов": len(relevant),
             "видео/звук подтверждены": len(usable),
             "добавлено": len(authorised),
@@ -2335,10 +2449,11 @@ def main():
             if item not in authorised:
                 record_exclusion(item["channel"].get("name"), channel_country(item["channel"]),
                                  item.get("language", ""), item.get("group", ""), item["source"],
-                                 item["url"], "Поток технически доступен, но источник не подтверждён официальным")
+                                 item["url"], "Источник не подтверждён легальным официальным")
     entries = [item for item in entries if not discovery_brand(item["channel"])
                or (item.get("source") == "Официальные сайты" and item.get("status") == "ok"
-                   and item.get("video_decode") == "ok" and item.get("audio_status") == "ok")]
+                   and item.get("video_decode") == "ok" and item.get("audio_status") == "ok"
+                   and item.get("stability_status") == "ok")]
     with Path("discovery_status.csv").open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=["канал", "тип записи", "результат", "кандидатов",
                             "видео/звук подтверждены", "добавлено", "URL", "источник", "видео",
@@ -2545,7 +2660,7 @@ def main():
             f"{answer} — {count}" for answer, count in ru_answers.most_common(8)
         ))
 
-        working = {"ok", "audio_unverified"}
+        working = {"ok"}
         federal = defaultdict(Counter)
         international = defaultdict(Counter)
 
