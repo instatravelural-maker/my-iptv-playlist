@@ -1,2 +1,21 @@
-.cache/
-__pycache__/
+/.venv/
+/.cache/
+**/__pycache__/
+/browser-profile/
+
+# Python bytecode and temporary build/editor files
+*.py[cod]
+*.tmp
+*.temp
+*.log
+*.swp
+*~
+
+# Generated audit reports
+/stream_check_report.csv
+/excluded_channels.csv
+/discovery_status.csv
+
+# OS-generated files
+.DS_Store
+Thumbs.db
