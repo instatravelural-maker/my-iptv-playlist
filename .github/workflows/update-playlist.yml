@@ -1,14 +1,5 @@
-
-name: Build IPTV playlist
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 4 * * *'
-  push:
-    paths:
-      - 'build_playlist.py'
-      - 'regional.m3u'
-      - '.github/workflows/update-playlist.yml'
 permissions:
   contents: write
 concurrency:
