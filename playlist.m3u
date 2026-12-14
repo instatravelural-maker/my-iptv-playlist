@@ -165,9 +165,6 @@ https://fs.uplink.kz/dorama/mono.m3u8?token=onlinetv
 #EXTINF:-1 tvg-id="evrokino" tvg-name="Еврокино" group-title="Кино",Еврокино [SD]
 #EXTGRP:Кино
 http://176.118.197.101/Evrokino/index.m3u8
-#EXTINF:-1 tvg-id="HorosheeKino.ru" tvg-name="Хорошее кино" group-title="Кино",Хорошее кино [HD]
-#EXTGRP:Кино
-https://live-rian.cdnvideo.ru/rian/rus-radio/playlist.m3u8
 #EXTINF:-1 tvg-id="illuzion-plus" tvg-name="Иллюзион+" group-title="Кино",Иллюзион+ [SD]
 #EXTGRP:Кино
 http://176.118.197.101/Illuzion+/index.m3u8
@@ -328,9 +325,6 @@ https://dwamdstream110.akamaized.net/hls/live/2017971/dwstream110/master.m3u8
 #EXTINF:-1 tvg-id="EuronewsRussian.fr" tvg-name="Euronews Russian" group-title="Новости",Euronews Russian [HD]
 #EXTGRP:Новости
 https://cdn-euronews.akamaized.net/live/eds/euronews-ru/25071/index.m3u8
-#EXTINF:-1 tvg-id="GovoritMoskva.ru" tvg-name="Говорит Москва" group-title="Новости",Говорит Москва
-#EXTGRP:Новости
-https://video.govoritmoskva.ru/rufm/index.m3u8
 #EXTINF:-1 tvg-id="krik-tv" tvg-name="Крик-ТВ" group-title="Новости",Крик-ТВ [Full HD]
 #EXTGRP:Новости
 http://cdn-01.bonus-tv.ru/kriktv_edge/playlist.m3u8
@@ -386,12 +380,6 @@ https://live-tolknews.cdnvideo.ru/tolknews/stream/playlist.m3u8
 #EXTINF:-1 tvg-id="dozhd" tvg-name="TV Rain" group-title="Новости",TV Rain [Full HD]
 #EXTGRP:Новости
 https://wl.tvrain.tv/transcode/ngrp:ses_all/playlist.m3u8
-#EXTINF:-1 tvg-id="vesti-fm" tvg-name="Вести FM" group-title="Новости",Вести FM [HD]
-#EXTGRP:Новости
-https://stream.smotrim.ru/hls2/vesti_fm/playlist_4.m3u8
-#EXTINF:-1 tvg-id="" tvg-name="Вести ФМ" group-title="Новости",Вести ФМ
-#EXTGRP:Новости
-https://stream.smotrim.ru/hls/vesti_fm/playlist.m3u8?entity=channel&id=199&sign=7a04ce47ac48dd9b7ee0a99025656417
 #EXTINF:-1 tvg-id="kongresstv" tvg-name="Конгресс ТВ" group-title="Общие",Конгресс ТВ [Full HD]
 #EXTGRP:Общие
 https://stitch.teletarget.ru/api/v1/hls/504/158/index.m3u8
@@ -936,9 +924,6 @@ http://178.134.1.158:8081/ntvhit/index.m3u8
 #EXTINF:-1 tvg-id="Perviyotdel.ru" tvg-name="Первый отдел" group-title="Сериалы",Первый отдел [Full HD]
 #EXTGRP:Сериалы
 https://cdn-dvr.ntv.ru/Perviy_otdel/index.m3u8
-#EXTINF:-1 tvg-id="pes-ua" tvg-name="Пёс" group-title="Сериалы",Пёс [Full HD]
-#EXTGRP:Сериалы
-https://cdn-dvr.ntv.ru/Pes/index.m3u8
 #EXTINF:-1 tvg-id="russky-roman" tvg-name="Русский роман" group-title="Сериалы",Русский роман [SD]
 #EXTGRP:Сериалы
 https://vod.tuva.ru/rusroman/index.m3u8
