@@ -33,6 +33,9 @@ LOCAL_STREAMS_DIR = os.environ.get("IPTVORG_STREAMS_DIR", "")
 _LOCAL_STREAMS_CACHE = None
 
 OUT = Path("playlist.m3u")
+RUSSIAN_OUT = Path("playlist_russian.m3u")
+ADULT_OUT = Path("playlist_adult.m3u")
+UNVERIFIED_OUT = Path("playlist_unverified.m3u")
 CHECK_REPORT = Path("stream_check_report.csv")
 EXCLUDED_REPORT = Path("excluded_channels.csv")
 INTERNATIONAL_FILE = Path("russian-international.m3u")
@@ -89,8 +92,15 @@ RESTREAM_HOST_RE = re.compile(
 
 # Персональные/подписанные ссылки (токены, ключи, срок действия).
 SIGNED_URL_RE = re.compile(
-    r"[?&](token|key|auth|sign|signature|s|e|exp|expires|hash|md5|"
-    r"wmsauthsign|session|sid|uid|user|pass|password)=",
+    r"[?&#](access[_-]?token|refresh[_-]?token|api[_-]?key|apikey|"
+    r"token|key|auth|authorization|sig|sign|signature|s|e|exp|expires|"
+    r"hash|md5|wmsauthsign|session|sid|uid|user|pass|password|"
+    r"hdnea|hdnts|policy)=",
+    re.IGNORECASE,
+)
+SIGNED_PATH_RE = re.compile(
+    r"(?:^|[/._-])(?:access[_-]?token|token|auth|signature|"
+    r"wmsauthsign|session|sid|uid|password)(?:[/._-]|$)",
     re.IGNORECASE,
 )
 
@@ -160,11 +170,7 @@ UNSUPPORTED_CODEC_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Защита рабочего плейлиста: не перезаписывать его, если новая сборка
-# резко меньше предыдущей.
-# Existing playlists may contain channels removed by stricter language,
-# source, and stream-verification requirements.
-MIN_KEEP_RATIO = 0.2
+# Do not replace existing outputs if every candidate was rejected.
 MIN_KEEP_COUNT = 1
 
 EUROPEAN_COUNTRIES = set("""
@@ -587,6 +593,31 @@ def language_is_russian(languages):
     return False
 
 
+def item_languages(item):
+    channel = item.get("channel") or {}
+    stream = item.get("stream") or {}
+    values = [item.get("language"), stream.get("language")]
+    for source in (channel.get("languages"), stream.get("languages")):
+        if isinstance(source, str):
+            values.append(source)
+        else:
+            values.extend(source or [])
+    languages = []
+    for value in values:
+        languages.extend(
+            part.strip() for part in str(value or "").replace(";", ",").split(",")
+            if part.strip()
+        )
+    return list(dict.fromkeys(languages))
+
+
+def item_is_adult(item):
+    return (
+        item.get("group") == ADULT_GROUP
+        or get_attribute(item.get("manual_info", ""), "group-title") == ADULT_GROUP
+    )
+
+
 def is_radio_channel(channel, stream=None):
     categories = {str(value).lower() for value in (channel.get("categories") or [])}
     if "radio" in categories:
@@ -607,8 +638,36 @@ def channel_country(channel, stream=None):
                  if str(value or "").strip()), "")
 
 
-def allowed_tv_channel(channel, stream=None, feed=None):
-    """Allow Russian-language TV only."""
+def is_sensitive_stream_url(url):
+    parsed = urlparse(str(url or ""))
+    host = (parsed.hostname or "").lower()
+    return bool(
+        parsed.username
+        or parsed.password
+        or host == "uplink.kz"
+        or host.endswith(".uplink.kz")
+        or SIGNED_URL_RE.search(str(url or ""))
+        or SIGNED_PATH_RE.search(parsed.path)
+    )
+
+
+def has_sensitive_headers(stream):
+    return any(
+        SIGNED_URL_RE.search(str(stream.get(key) or ""))
+        for key in ("user_agent", "referrer", "http_referrer")
+    )
+
+
+def is_sensitive_entry(item):
+    if is_sensitive_stream_url(item.get("url", "")):
+        return True
+
+    stream = item.get("stream") or {}
+    return has_sensitive_headers(stream)
+
+
+def allowed_tv_channel(channel, stream=None, feed=None, allow_all_languages=False):
+    """Allow Russian-language TV, or any language for the adult category."""
     excluded = excluded_country(
         {"country": channel_country(channel, stream)}, channel.get("id", ""),
     )
@@ -618,6 +677,8 @@ def allowed_tv_channel(channel, stream=None, feed=None):
         return False, "Украинская версия канала"
     if is_radio_channel(channel, stream):
         return False, "Радиостанция"
+    if allow_all_languages:
+        return True, ""
     languages = []
     if feed:
         feed_languages = feed.get("languages") or []
@@ -881,13 +942,18 @@ def make_extinf(channel, stream, group, tvg_id=""):
     ):
         display_name += f" [{quality}]"
 
-    return (
-        '#EXTINF:-1 '
-        f'tvg-id="{channel_id}" '
-        f'tvg-name="{channel_name}" '
-        f'group-title="{clean(group)}",'
-        f'{display_name}'
-    )
+    fields = [
+        f'tvg-id="{channel_id}"',
+        f'tvg-name="{channel_name}"',
+    ]
+    country = channel_country(channel, stream)
+    if country:
+        fields.append(f'tvg-country="{clean(country)}"')
+    languages = item_languages({"channel": channel, "stream": stream})
+    if languages:
+        fields.append(f'tvg-language="{clean(",".join(map(str, languages)))}"')
+    fields.append(f'group-title="{clean(group)}"')
+    return f'#EXTINF:-1 {" ".join(fields)},{display_name}'
 
 
 def find_feed(channel_id, feed_id, feeds_by_key, feeds_by_channel):
@@ -994,6 +1060,9 @@ def add_manual_file(path, default_group, entries, seen_urls, stats):
         if not stream_url.startswith(("http://", "https://")):
             stats["Ручные списки: некорректная ссылка"] += 1
             continue
+        if is_sensitive_stream_url(stream_url):
+            stats["Ручные списки: токенизированная/закрытая ссылка"] += 1
+            continue
 
         manual_channel_id = get_attribute(info, "tvg-id")
         title, quality = split_title(info)
@@ -1013,24 +1082,7 @@ def add_manual_file(path, default_group, entries, seen_urls, stats):
             "categories": (["radio"] if RADIO_CATEGORY_RE.search(get_attribute(info, "group-title"))
                             else []),
         }
-        manual_stream = stream_from_m3u(info, extras, title, quality, stream_url)
-        approved, reason = allowed_tv_channel(manual_channel, manual_stream)
-        if not approved:
-            stats[f"Ручной список: {reason}"] += 1
-            continue
-
-        if stream_url in seen_urls:
-            stats["Дубликаты ссылок (ручные списки)"] += 1
-            continue
-
-        seen_urls.add(stream_url)
-        old_group = get_attribute(info, "group-title")
-
-        if default_group == ADULT_GROUP:
-            group = ADULT_GROUP
-        else:
-            group = default_group
-
+        group = ADULT_GROUP if default_group == ADULT_GROUP else default_group
         info = normalize_manual_quality(info)
         rest = re.sub(
             r'\s+group-title="[^"]*"', "", info,
@@ -1041,16 +1093,46 @@ def add_manual_file(path, default_group, entries, seen_urls, stats):
             prefix, duration, tail = match.groups()
             info = f'{prefix}{duration} group-title="{group}"{tail}'
 
-        stream = stream_from_m3u(info, extras, title, quality, stream_url)
+        manual_stream = stream_from_m3u(info, extras, title, quality, stream_url)
+        if has_sensitive_headers(manual_stream):
+            stats["Ручные списки: закрытый заголовок доступа"] += 1
+            continue
+        approved, reason = allowed_tv_channel(
+            manual_channel,
+            manual_stream,
+            allow_all_languages=(default_group == ADULT_GROUP),
+        )
+        if not approved:
+            stats[f"Ручной список: {reason}"] += 1
+            continue
+
         channel = {
             "id": manual_channel_id,
             "name": get_attribute(info, "tvg-name") or title,
             "categories": [],
             "country": country,
         }
+        if stream_url in seen_urls:
+            if default_group == ADULT_GROUP:
+                for item in entries:
+                    if item["url"] == stream_url and item.get("group") != ADULT_GROUP:
+                        item.update({
+                            "channel": channel,
+                            "stream": manual_stream,
+                            "group": ADULT_GROUP,
+                            "language": language,
+                            "manual_info": info,
+                            "manual_extras": extras,
+                            "source": f"Ручной список: {path.name}",
+                        })
+                        break
+            stats["Дубликаты ссылок (ручные списки)"] += 1
+            continue
+
+        seen_urls.add(stream_url)
         entries.append({
             "channel": channel,
-            "stream": stream,
+            "stream": manual_stream,
             "group": group,
             "url": stream_url,
             "quality": clean(quality),
@@ -1058,6 +1140,67 @@ def add_manual_file(path, default_group, entries, seen_urls, stats):
             "language": language,
             "manual_info": info,
             "manual_extras": extras,
+        })
+
+
+def add_previous_playlist_file(path, entries, seen_urls, stats, force_probe=False):
+    """Keep earlier candidates available for the same verification pipeline."""
+    if not path.exists():
+        return
+
+    print(f"Добавляю прежние записи в общую проверку: {path}")
+    content = path.read_text(encoding="utf-8-sig")
+
+    for info, extras, stream_url in parse_m3u(content):
+        if not stream_url.startswith(("http://", "https://")):
+            stats["Прежний список: некорректная ссылка"] += 1
+            continue
+        if is_sensitive_stream_url(stream_url):
+            stats["Прежний список: токенизированная/закрытая ссылка"] += 1
+            continue
+
+        title, quality = split_title(info)
+        channel_id = get_attribute(info, "tvg-id")
+        country = get_attribute(info, "tvg-country").upper()
+        group = get_attribute(info, "group-title") or UNVERIFIED_GROUP
+        channel = {
+            "id": channel_id,
+            "name": get_attribute(info, "tvg-name") or title,
+            "country": country,
+            "categories": (["radio"] if RADIO_CATEGORY_RE.search(group) else []),
+        }
+        stream = stream_from_m3u(info, extras, title, quality, stream_url)
+        if has_sensitive_headers(stream):
+            stats["Прежний список: закрытый заголовок доступа"] += 1
+            continue
+        approved, reason = allowed_tv_channel(
+            channel, stream, allow_all_languages=True,
+        )
+        if not approved:
+            stats[f"Прежний список: {reason}"] += 1
+            continue
+
+        if stream_url in seen_urls:
+            if force_probe:
+                for item in entries:
+                    if item["url"] == stream_url:
+                        item["force_probe"] = True
+                        break
+            stats["Дубликаты ссылок (прежние списки)"] += 1
+            continue
+
+        seen_urls.add(stream_url)
+        entries.append({
+            "channel": channel,
+            "stream": stream,
+            "group": group,
+            "url": stream_url,
+            "quality": clean(quality),
+            "source": f"Прежний список: {path.name}",
+            "language": get_attribute(info, "tvg-language"),
+            "manual_info": info,
+            "manual_extras": extras,
+            "force_probe": force_probe,
         })
 
 
@@ -1501,11 +1644,6 @@ def stability_probe_result(returncode, output, elapsed, requested_seconds):
     return "ok" if media_seconds >= threshold and elapsed >= threshold else "unstable"
 
 
-def should_retain_unverified(status, url, previous_urls):
-    definitive_failures = {"no_video", "no_audio", "dead", "unstable"}
-    return status not in definitive_failures and url in previous_urls
-
-
 def probe_stream_stability(url, user_agent="", referrer=""):
     """Decode video and audio continuously; reject short-lived/demo streams."""
     if STABILITY_TEST_SECONDS <= 0:
@@ -1674,21 +1812,28 @@ def split_title(info):
 
 
 def read_previous_playlist():
-    """URLs of the previous playlist, URLs in «Не проверено», entry count."""
-    if not OUT.exists():
-        return set(), set(), 0
-
-    content = OUT.read_text(encoding="utf-8-sig")
+    """Return prior URLs, unresolved URLs, and the previous main-list count."""
     urls = set()
     unverified = set()
     total = 0
 
-    for info, _extras, url in parse_m3u(content):
-        urls.add(url)
-        total += 1
+    for path in (OUT, UNVERIFIED_OUT):
+        if not path.exists():
+            continue
 
-        if get_attribute(info, "group-title") == UNVERIFIED_GROUP:
-            unverified.add(url)
+        for info, _extras, url in parse_m3u(
+            path.read_text(encoding="utf-8-sig"),
+        ):
+            urls.add(url)
+            if path == OUT:
+                total += 1
+            if path == UNVERIFIED_OUT or get_attribute(
+                info, "group-title",
+            ) == UNVERIFIED_GROUP:
+                unverified.add(url)
+
+    if OUT.exists() and not UNVERIFIED_OUT.exists():
+        unverified.update(urls)
 
     return urls, unverified, total
 
@@ -1793,6 +1938,8 @@ def validate_m3u(output):
             parsed = urlparse(line)
             if not parsed.hostname or line in seen_urls:
                 raise ValueError(f"Пустой/дублирующий URL в M3U: {line}")
+            if is_sensitive_stream_url(line):
+                raise ValueError("Токенизированная/закрытая ссылка в итоговом M3U")
             if RADIO_NAME_RE.search(current_info.rsplit(",", 1)[-1]):
                 raise ValueError(f"Радиоканал в итоговом плейлисте: {current_info}")
             if RADIO_URL_RE.search(parsed.path):
@@ -1813,6 +1960,99 @@ def validate_m3u(output):
 
     if current_info is not None:
         raise ValueError("Ошибка формата M3U: последняя запись без ссылки")
+
+
+def split_playlist_entries(entries):
+    verified = []
+    russian = []
+    adult = []
+    unverified = []
+    excluded_sensitive = 0
+
+    for item in entries:
+        if is_sensitive_entry(item):
+            excluded_sensitive += 1
+            continue
+
+        languages = item_languages(item)
+        eligible = (
+            item.get("status") == "ok"
+            and not item.get("unverified_reason")
+            and (item_is_adult(item) or language_is_russian(languages))
+        )
+        if not eligible:
+            unverified.append(item)
+            continue
+
+        verified.append(item)
+        if item_is_adult(item):
+            adult.append(item)
+        else:
+            russian.append(item)
+
+    return verified, russian, adult, unverified, excluded_sensitive
+
+
+def render_playlist(items):
+    output = [f'#EXTM3U url-tvg="{EPG_URL}" x-tvg-url="{EPG_URL}"']
+
+    for item in items:
+        if item.get("manual_info"):
+            output.append(item["manual_info"])
+        else:
+            output.append(make_extinf(
+                item["channel"], item["stream"], item["group"],
+                item.get("epg_id", ""),
+            ))
+        output.append(f'#EXTGRP:{clean(item["group"])}')
+
+        if item.get("manual_info"):
+            output.extend(
+                line for line in item.get("manual_extras", [])
+                if line.lower().startswith((
+                    "#extvlcopt:http-user-agent=", "#extvlcopt:http-referrer=",
+                ))
+            )
+        else:
+            add_headers(output, item["stream"])
+        output.append(item["url"])
+
+    validate_m3u(output)
+    return output
+
+
+def write_playlist_outputs(entries):
+    verified, russian, adult, unverified, excluded_sensitive = (
+        split_playlist_entries(entries)
+    )
+    playlists = {
+        OUT: verified,
+        RUSSIAN_OUT: russian,
+        ADULT_OUT: adult,
+        UNVERIFIED_OUT: unverified,
+    }
+    temporary_files = {}
+
+    try:
+        for path, items in playlists.items():
+            lines = render_playlist(items)
+            temporary = path.with_name(path.name + ".tmp")
+            temporary.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            temporary_files[path] = temporary
+        for path, temporary in temporary_files.items():
+            os.replace(temporary, path)
+    finally:
+        for temporary in temporary_files.values():
+            if temporary.exists():
+                temporary.unlink()
+
+    return {
+        "main": len(verified),
+        "russian": len(russian),
+        "adult": len(adult),
+        "unverified": len(unverified),
+        "excluded_sensitive": excluded_sensitive,
+    }
 
 
 def main():
@@ -1845,7 +2085,6 @@ def main():
         read_previous_playlist()
     )
 
-    output = [f'#EXTM3U url-tvg="{EPG_URL}" x-tvg-url="{EPG_URL}"']
     seen_urls = set()
     counts = Counter()
     stats = Counter()
@@ -1899,6 +2138,9 @@ def main():
 
         if not stream_url.startswith(("http://", "https://")):
             stats["Некорректные ссылки"] += 1
+            continue
+        if is_sensitive_stream_url(stream_url):
+            stats["Персональные/подписанные ссылки"] += 1
             continue
 
         if not channel_id:
@@ -1975,6 +2217,9 @@ def main():
         if not stream_url.startswith(("http://", "https://")):
             stats["Некорректные ссылки"] += 1
             continue
+        if is_sensitive_stream_url(stream_url):
+            stats["Free-TV: персональные/подписанные ссылки"] += 1
+            continue
 
         if is_page_url(stream_url):
             stats["Free-TV: ссылка на страницу, а не поток"] += 1
@@ -2019,12 +2264,18 @@ def main():
             continue
 
         stream = stream_from_m3u(info, extras, title, quality, stream_url)
+        if has_sensitive_headers(stream):
+            stats["Free-TV: закрытый заголовок доступа"] += 1
+            continue
         group = channel_group(channel, stream)
         add_entry(channel, stream, group, stream_url, "Free-TV")
         if entries and entries[-1]["url"] == stream_url:
             entries[-1]["language"] = get_attribute(info, "tvg-language")
 
     for official_id, official_name, stream_url in OFFICIAL_STREAMS:
+        if is_sensitive_stream_url(stream_url):
+            stats["Официальные сайты: персональные/подписанные ссылки"] += 1
+            continue
         channel = channels_by_id.get(official_id) or {
             "id": official_id, "name": official_name, "categories": [],
         }
@@ -2064,7 +2315,7 @@ def main():
                 stats[f"{source}: кинозалы/рестримы пропущены"] += 1
                 continue
 
-            if SIGNED_URL_RE.search(stream_url):
+            if is_sensitive_stream_url(stream_url):
                 stats[f"{source}: персональные/подписанные ссылки"] += 1
                 continue
 
@@ -2101,6 +2352,9 @@ def main():
                 continue
 
             stream = stream_from_m3u(info, extras, title, quality, stream_url)
+            if has_sensitive_headers(stream):
+                stats[f"{source}: закрытый заголовок доступа"] += 1
+                continue
             group = channel_group(channel, stream)
             add_entry(channel, stream, group, stream_url, source)
             if entries and entries[-1]["url"] == stream_url:
@@ -2110,6 +2364,14 @@ def main():
     add_manual_file(INTERNATIONAL_FILE, "Зарубежные на русском", entries, seen_urls, stats)
     add_manual_file(REGIONAL_FILE, "Региональные", entries, seen_urls, stats)
     add_manual_file(ADULT_FILE, ADULT_GROUP, entries, seen_urls, stats)
+    legacy_playlist = OUT.exists() and not UNVERIFIED_OUT.exists()
+    add_previous_playlist_file(
+        OUT, entries, seen_urls, stats, force_probe=legacy_playlist,
+    )
+    add_previous_playlist_file(
+        UNVERIFIED_OUT, entries, seen_urls, stats,
+        force_probe=False,
+    )
 
     for item in entries:
         sources[item["source"]] += 1
@@ -2118,7 +2380,8 @@ def main():
 
     def is_new(item):
         return (
-            item["url"] not in previous_urls
+            item.get("force_probe", False)
+            or item["url"] not in previous_urls
             or item["url"] in previous_unverified
         )
 
@@ -2254,8 +2517,6 @@ def main():
             }
             ru_checked.update(ru_results)
 
-        failed = set()
-
         for item, us in zip(targets, results):
             ru = ru_status.get(item["url"], "")
             new = is_new(item)
@@ -2292,9 +2553,6 @@ def main():
             else:
                 status = "unverified"
 
-            if status != "ok":
-                failed.add(item["url"])
-
             item["status"] = status
             item["audio_status"] = audio_state
             item["audio_codecs"] = audio.get("codecs", "")
@@ -2304,19 +2562,6 @@ def main():
             item["stability_status"] = stability_state
             item["stability_details"] = stability.get("details", "")
             probe[("новые" if new else "уже были", status)] += 1
-
-            if should_retain_unverified(status, item["url"], previous_urls):
-                item["group"] = UNVERIFIED_GROUP
-
-        retain_unverified = {
-            item["url"] for item in targets
-            if should_retain_unverified(
-                item.get("status", ""), item["url"], previous_urls,
-            )
-        }
-        entries = [item for item in entries
-                   if item["url"] not in failed or item["url"] in retain_unverified]
-        seen_urls -= failed - retain_unverified
 
         # Human-readable audit trail: one row for every tested candidate.
         report_rows = []
@@ -2343,16 +2588,15 @@ def main():
                                  and video_status.get(item["url"], {}).get("status") == "ok"
                                  else "unverified",
                 "ottplayer_format": "valid" if result == "ok" else "valid structure; stream unverified",
-                "decision": "keep" if item.get("status") == "ok" else "exclude",
+                "decision": "technical pass; final category pending"
+                            if item.get("status") == "ok" else "unverified",
                 "exclusion_reason": "" if item.get("status") == "ok"
                                     else audio.get("details", "") or video_status.get(item["url"], {}).get("details", "")
                                     or stability_results.get(item["url"], {}).get("details", "")
                                     or f"status: {item.get('status')}",
-                "published": (
-                    "yes" if item.get("status") == "ok" else
-                    "yes - previously listed, verification incomplete"
-                    if item["url"] in retain_unverified else "no"
-                ),
+                "published": "yes - final category pending"
+                             if item.get("status") == "ok"
+                             else "yes - playlist_unverified.m3u",
             })
             last_row = report_rows[-1]
             if last_row["decision"] == "exclude":
@@ -2384,7 +2628,7 @@ def main():
         entries = [item for item in entries if item["url"] in previous_urls]
         for item in entries:
             if item["url"] in previous_unverified:
-                item["group"] = UNVERIFIED_GROUP
+                item["status"] = "unverified"
         report_fields = ["channel", "country", "language", "category", "source", "url",
                          "video_probe", "video_decode", "video_details", "audio_status",
                          "audio_codecs", "audio_details", "stability_status", "stability_details",
@@ -2410,6 +2654,14 @@ def main():
                 })
         print(f"Непроверенные потоки записаны в {CHECK_REPORT}: {len(entries)}")
 
+    for item in entries:
+        if (
+            item.get("status") is None
+            and item["url"] in previous_urls
+            and item["url"] not in previous_unverified
+        ):
+            item["status"] = "ok"
+
     # Required paid brands are never substituted or sourced from aggregators.
     discovery_rows = []
     required_brands = (
@@ -2421,15 +2673,18 @@ def main():
         usable = [item for item in relevant if item.get("status") == "ok"
                   and item.get("video_decode") == "ok" and item.get("audio_status") == "ok"
                   and item.get("stability_status") == "ok"]
-        authorised = [item for item in usable if item.get("source") == "Официальные сайты"]
+        permitted = [
+            item for item in usable
+            if item.get("external_player_permission") == "confirmed"
+        ]
         discovery_rows.append({
             "канал": brand,
             "тип записи": "итог",
-            "результат": "Легальный публичный поток прошёл техническую проверку" if authorised else
-                         "Не найден подтверждённый легальный публичный поток; подмена и агрегаторные ссылки исключены",
+            "результат": "Разрешение внешнего плеера подтверждено" if permitted else
+                         "Подтверждённое разрешение внешнего плеера не найдено",
             "кандидатов": len(relevant),
             "видео/звук подтверждены": len(usable),
-            "добавлено": len(authorised),
+            "добавлено": len(permitted),
             "URL": "", "источник": "", "видео": "", "декодирование видео": "",
             "звук": "", "аудиокодек": "", "решение": "",
         })
@@ -2443,17 +2698,18 @@ def main():
                 "декодирование видео": item.get("video_decode", "not_checked"),
                 "звук": item.get("audio_status", "not_checked"),
                 "аудиокодек": item.get("audio_codecs", ""),
-                "решение": "добавить" if item in authorised else "не добавлять: источник/проверка не подтверждены",
+                "решение": "добавить" if item in permitted else
+                           "не добавлять: разрешение внешнего плеера не подтверждено",
             })
-        for item in usable:
-            if item not in authorised:
+        for item in relevant:
+            if item not in permitted:
+                item["unverified_reason"] = (
+                    "Разрешение внешнего плеера не подтверждено"
+                )
+            if item in usable and item not in permitted:
                 record_exclusion(item["channel"].get("name"), channel_country(item["channel"]),
                                  item.get("language", ""), item.get("group", ""), item["source"],
-                                 item["url"], "Источник не подтверждён легальным официальным")
-    entries = [item for item in entries if not discovery_brand(item["channel"])
-               or (item.get("source") == "Официальные сайты" and item.get("status") == "ok"
-                   and item.get("video_decode") == "ok" and item.get("audio_status") == "ok"
-                   and item.get("stability_status") == "ok")]
+                                 item["url"], "Разрешение внешнего плеера не подтверждено")
     with Path("discovery_status.csv").open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=["канал", "тип записи", "результат", "кандидатов",
                             "видео/звук подтверждены", "добавлено", "URL", "источник", "видео",
@@ -2535,87 +2791,50 @@ def main():
         )
     )
 
-    for item in entries:
-        if item.get("manual_info"):
-            output.append(item["manual_info"])
-        else:
-            output.append(
-                make_extinf(
-                    item["channel"],
-                    item["stream"],
-                    item["group"],
-                    item.get("epg_id", ""),
-                )
-            )
-
-        # OTTPlayer's published M3U example uses EXTGRP. Put it immediately
-        # after EXTINF; keep group-title too for other IPTV players.
-        output.append(f'#EXTGRP:{clean(item["group"])}')
-
-        if item.get("manual_info"):
-            # Preserve source options, but replace any old EXTGRP with our
-            # normalized category above.
-            output.extend(
-                line for line in item.get("manual_extras", [])
-                if line.lower().startswith((
-                    "#extvlcopt:http-user-agent=", "#extvlcopt:http-referrer=",
-                ))
-            )
-        else:
-            add_headers(output, item["stream"])
-
-        output.append(item["url"])
-        counts[item["group"]] += 1
-
-    if len(entries) < MIN_KEEP_COUNT:
+    if sum(not is_sensitive_entry(item) for item in entries) < MIN_KEEP_COUNT:
         raise RuntimeError(
-            "Не осталось ни одного разрешённого канала. "
-            "Старый playlist.m3u оставлен без изменений."
+            "Не осталось безопасных кандидатов. "
+            "Существующие плейлисты оставлены без изменений."
         )
 
-    total = sum(counts.values())
-
-    if previous_total and total < previous_total * MIN_KEEP_RATIO:
-        raise RuntimeError(
-            f"Каналов стало слишком мало ({total} против "
-            f"{previous_total}). Старый playlist.m3u оставлен без "
-            "изменений."
-        )
-
-    validate_m3u(output)
-
-    temporary = OUT.with_name(OUT.name + ".tmp")
-    temporary.write_text(
-        "\n".join(output) + "\n",
-        encoding="utf-8",
+    verified_entries, russian_entries, adult_entries, unverified_entries, _ = (
+        split_playlist_entries(entries)
     )
-    os.replace(temporary, OUT)
+    output_counts = write_playlist_outputs(entries)
+    counts = Counter(item["group"] for item in verified_entries)
+    total = len(verified_entries)
 
     print("\n========== РЕЗУЛЬТАТ ==========")
-    print("Всего записей в плейлисте:", total)
+    print("Всего записей в основном плейлисте:", total)
+    print("Плейлист русскоязычных каналов:", output_counts["russian"])
+    print("Плейлист взрослых каналов:", len(adult_entries))
+    print("Плейлист непроверенных каналов:", output_counts["unverified"])
+    print("Исключено URL с признаками закрытого доступа:",
+          output_counts["excluded_sensitive"])
     print("Было в предыдущей версии:", previous_total)
 
     russian_channels = {
         catalog_id(item["channel"]) or clean(item["channel"].get("name"))
-        for item in entries
-        if channel_country(item["channel"]) == "RU"
-        or language_is_russian(item.get("language", ""))
+        for item in russian_entries
     }
     european_channels = {
         catalog_id(item["channel"]) or clean(item["channel"].get("name"))
-        for item in entries
+        for item in verified_entries
         if channel_country(item["channel"]) in EUROPEAN_COUNTRIES
         and channel_country(item["channel"]) != "RU"
     }
-    confirmed_av = sum(1 for item in entries if item.get("status") == "ok")
+    confirmed_av = sum(1 for item in verified_entries if item.get("status") == "ok")
     audio_problems = (audio_status_counts["no_audio"] + audio_status_counts["unknown"]
                       + audio_status_counts["unsupported"])
-    unverified_count = sum(count for (_kind, status), count in probe.items()
-                           if status in {"audio_unverified", "video_unverified", "unverified"})
+    unverified_count = len(unverified_entries)
     print(f"Российские/русскоязычные каналы: {len(russian_channels)}")
     print(f"Европейские каналы (по стране): {len(european_channels)}")
     if CHECK_NEW_STREAMS:
-        print(f"Видео и звук подтверждены: {confirmed_av}; проблемы аудио: {audio_problems}; не удалось полностью проверить: {unverified_count}")
+        print(
+            f"Видео и звук подтверждены в основном плейлисте: {confirmed_av}; "
+            f"проблемы аудио: {audio_problems}; "
+            f"в отдельном плейлисте непроверенных: {unverified_count}"
+        )
     else:
         print("Видео/аудио проверки отключены; результаты не подтверждены")
 
@@ -2637,12 +2856,12 @@ def main():
         labels = {
             "ok": "видео и аудиодорожка подтверждены",
             "audio_unverified": "видео работает, звук не удалось подтвердить",
-            "no_audio": "видеопоток без аудиодорожки — исключён",
+            "no_audio": "видеопоток без аудиодорожки — в playlist_unverified.m3u",
             "ok_ru": "HTTP доступен из России (сегмент не подтверждён)",
-            "unverified": "не подтверждено сегментами, не опубликован",
-            "blocked": "не подтверждено, не опубликован",
-            "dead": "не работает, удалён / не добавлен",
-            "forbidden": "доступ закрыт и из России (403), не добавлен",
+            "unverified": "не подтверждено сегментами — в playlist_unverified.m3u",
+            "blocked": "не подтверждено — в playlist_unverified.m3u",
+            "dead": "не работает — в playlist_unverified.m3u",
+            "forbidden": "доступ закрыт и из России (403) — в playlist_unverified.m3u",
             "video_unverified": "видео не удалось полностью подтвердить",
             "no_video": "видеодорожка отсутствует",
         }
@@ -2695,7 +2914,10 @@ def main():
     for group, count in sorted(counts.items()):
         print(f"  {group}: {count}")
 
-    print("\nПлейлист успешно создан:", OUT)
+    print(
+        "\nПлейлисты успешно созданы:",
+        OUT, RUSSIAN_OUT, ADULT_OUT, UNVERIFIED_OUT,
+    )
 
 
 if __name__ == "__main__":
