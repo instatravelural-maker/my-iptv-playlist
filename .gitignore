@@ -2,6 +2,11 @@
 /.cache/
 **/__pycache__/
 /browser-profile/
+/backups/
+/playlist.m3u
+/playlist_russian.m3u
+/playlist_adult.m3u
+/playlist_unverified.m3u
 
 # Python bytecode and temporary build/editor files
 *.py[cod]
